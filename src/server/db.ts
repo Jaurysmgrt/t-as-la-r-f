@@ -1,0 +1,21 @@
+import postgres from "postgres";
+import { env } from "./env";
+
+type Sql = ReturnType<typeof postgres>;
+
+const globalForDb = globalThis as unknown as { __tlrSql?: Sql };
+
+/** Client PostgreSQL partagé (une seule instance, même en rechargement à chaud). */
+export function db(): Sql {
+  if (!globalForDb.__tlrSql) {
+    globalForDb.__tlrSql = postgres(env().DATABASE_URL, {
+      max: Number(process.env.DB_POOL_MAX ?? 10),
+      idle_timeout: 20,
+      prepare: !process.env.DATABASE_URL?.includes("pooler"), // pgbouncer en mode transaction
+      onnotice: () => {},
+    });
+  }
+  return globalForDb.__tlrSql;
+}
+
+export type { Sql };
