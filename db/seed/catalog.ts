@@ -24,6 +24,7 @@ export interface SeedRef {
   emotion?: string[];
   situation?: string[];
   keyword?: string[];
+  person?: string[];
   sticker?: boolean;
 }
 
