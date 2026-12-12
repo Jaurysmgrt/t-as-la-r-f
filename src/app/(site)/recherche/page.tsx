@@ -73,7 +73,7 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
   return (
     <div className="container">
       <div style={{ marginTop: "var(--s-5)", maxWidth: 720 }}>
-        <SearchBox initial={q} autoFocus={!q} />
+        <SearchBox key={q} initial={q} autoFocus={!q} />
       </div>
 
       <div className="results-layout">

@@ -57,8 +57,6 @@ export function SearchBox({
   const listId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => setValue(initial), [initial]);
-
   // Exemples de souvenirs flous qui défilent dans le champ vide (désactivé si mouvement réduit)
   useEffect(() => {
     if (!placeholders?.length || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -68,10 +66,7 @@ export function SearchBox({
 
   useEffect(() => {
     const q = value.trim();
-    if (q.length < 2) {
-      setItems([]);
-      return;
-    }
+    if (q.length < 2) return;
     const ctrl = new AbortController();
     const t = setTimeout(async () => {
       try {
@@ -105,17 +100,17 @@ export function SearchBox({
   );
 
   function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
-    if (!open || !items.length) return;
+    if (!open || !visible.length) return;
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      setActive((i) => (i + 1) % items.length);
+      setActive((i) => (i + 1) % visible.length);
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
-      setActive((i) => (i <= 0 ? items.length - 1 : i - 1));
+      setActive((i) => (i <= 0 ? visible.length - 1 : i - 1));
     } else if (e.key === "Enter" && active >= 0) {
       e.preventDefault();
       setOpen(false);
-      router.push(`/ref/${items[active].slug}`);
+      router.push(`/ref/${visible[active].slug}`);
     } else if (e.key === "Escape") {
       setOpen(false);
     }
@@ -153,6 +148,7 @@ export function SearchBox({
     rec.start();
   }
 
+  const visible = value.trim().length >= 2 ? items : [];
   const placeholder = placeholders?.length ? placeholders[phIndex] : "Une réplique, une scène, un souvenir…";
   const big = variant === "big";
 
@@ -189,7 +185,7 @@ export function SearchBox({
         onBlur={() => setTimeout(() => setOpen(false), 150)}
         onKeyDown={onKeyDown}
         role="combobox"
-        aria-expanded={open && items.length > 0}
+        aria-expanded={open && visible.length > 0}
         aria-controls={listId}
         aria-autocomplete="list"
         aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
@@ -221,9 +217,9 @@ export function SearchBox({
           </Link>
         </>
       )}
-      {open && items.length > 0 && (
+      {open && visible.length > 0 && (
         <ul className="suggest" id={listId} role="listbox" aria-label="Suggestions">
-          {items.map((s, i) => (
+          {visible.map((s, i) => (
             <li key={`${s.slug}-${i}`} id={`${listId}-${i}`} role="option" aria-selected={i === active}>
               <Link href={`/ref/${s.slug}`} onMouseDown={(e) => e.preventDefault()} onClick={() => setOpen(false)}>
                 <span>{s.label}</span>
