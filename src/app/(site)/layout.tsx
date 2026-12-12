@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SearchBox } from "@/components/client/SearchBox";
+import { Shortcuts } from "@/components/client/Shortcuts";
 import { NavLinks, TabBar } from "@/components/client/TabBar";
 import { currentUser } from "@/server/auth";
 import { can } from "@/server/permissions";
@@ -60,6 +61,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         </div>
       </footer>
       <TabBar />
+      <Shortcuts />
     </>
   );
 }

@@ -1,0 +1,33 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env: { POSTGRES_USER: tlr, POSTGRES_PASSWORD: tlr, POSTGRES_DB: tlr }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U tlr" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://tlr:tlr@localhost:5432/tlr
+      APP_SECRET: ci-secret-ci-secret-ci-secret
+      APP_URL: http://localhost:3000
+      SEED_ADMIN_PASSWORD: ci-admin-password-123
+      E2E_ADMIN_PASSWORD: ci-admin-password-123
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-fra ffmpeg
+      - run: npm ci --legacy-peer-deps
+      - run: npx tsx scripts/migrate.ts
+      - run: npx tsx scripts/seed.ts
+      - run: npx tsc --noEmit
+      - run: npx eslint src
+      - run: npx vitest run
+      - run: npx next build
+      - run: npx playwright install --with-deps chromium
+      - run: npx next start -p 3000 & npx wait-on http://localhost:3000/api/health && npx playwright test

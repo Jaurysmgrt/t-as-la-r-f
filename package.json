@@ -6,14 +6,15 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
+    "lint": "eslint src",
     "migrate": "tsx --env-file=.env.local scripts/migrate.ts",
     "seed": "tsx --env-file=.env.local scripts/seed.ts",
     "worker": "tsx --env-file=.env.local scripts/worker.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "e2e": "playwright test",
-    "reindex": "tsx --env-file=.env.local scripts/reindex.ts"
+    "reindex": "tsx --env-file=.env.local scripts/reindex.ts",
+    "check": "tsc --noEmit && eslint src && vitest run"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.1",
@@ -42,5 +43,8 @@
     "typescript": "^5",
     "vite": "^8.4.2",
     "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

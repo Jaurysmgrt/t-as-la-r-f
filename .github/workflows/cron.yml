@@ -1,0 +1,12 @@
+# Déclencheur horaire gratuit des automatisations quand l'app est hébergée en serverless.
+# Secrets requis dans le dépôt : APP_URL (ex. https://tas-la-ref.vercel.app) et CRON_SECRET.
+name: Automatisations
+on:
+  schedule: [{ cron: "7 * * * *" }]
+  workflow_dispatch:
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    if: ${{ vars.CRON_ENABLED == 'true' }}
+    steps:
+      - run: curl -fsS -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "${{ secrets.APP_URL }}/api/cron/tick"

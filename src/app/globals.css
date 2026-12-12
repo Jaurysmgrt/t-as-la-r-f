@@ -481,3 +481,4 @@ table.data .num { text-align: right; font-variant-numeric: tabular-nums; }
 .bar > i { display: block; height: 100%; background: var(--cobalt); }
 .logs { font-size: 0.78rem; background: var(--paper-2); border-radius: 8px; padding: 10px; white-space: pre-wrap; max-height: 220px; overflow: auto; margin: 0; }
 table.data td.small { min-width: 170px; }
+@media (max-width: 900px) { .ref-stage .fiche-quote { min-height: 220px; } }

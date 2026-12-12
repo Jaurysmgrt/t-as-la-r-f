@@ -13,7 +13,6 @@ const schema = z.object({
   EMBEDDINGS_PROVIDER: z.enum(["none", "openai", "mistral"]).default("none"),
   OPENAI_API_KEY: z.string().optional(),
   MISTRAL_API_KEY: z.string().optional(),
-  TRANSCRIPTION_PROVIDER: z.enum(["none", "openai"]).default("none"),
   AI_MONTHLY_BUDGET_USD: z.coerce.number().min(0).default(0),
   NODE_ENV: z.string().default("development"),
 });
