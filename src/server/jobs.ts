@@ -4,6 +4,8 @@ import { reindexAll, reindexRef } from "./catalog/indexing";
 import { fetchSource, MissingCredentials } from "./connectors";
 import { db } from "./db";
 import { runQualityScan } from "./quality";
+import { transcribeVideo } from "./media/tools";
+import { storage } from "./storage";
 import { computeTrends } from "./trends";
 
 /**
@@ -84,6 +86,29 @@ const handlers: Record<string, Handler> = {
     const n = await reindexAll();
     log(`${n} références réindexées`);
     return { reindexed: n };
+  },
+  /** Transcription automatique (Whisper local, gratuit) d'une vidéo, indexée par la recherche. */
+  async "media.transcribe"(p, log) {
+    const refId = String(p.refId);
+    const [m] = await db()<{ id: string; storage_key: string; mime: string; language: string }[]>`
+      SELECT m.id, m.storage_key, m.mime, r.language FROM refs r JOIN media m ON m.id = coalesce(${(p.mediaId as string) ?? null}::uuid, r.primary_media_id)
+      WHERE r.id = ${refId} AND m.kind = 'video'`;
+    if (!m) {
+      log("Aucune vidéo à transcrire.");
+      return { segments: 0 };
+    }
+    const buf = await storage().get(m.storage_key);
+    if (!buf) throw new Error("Fichier vidéo introuvable dans le stockage.");
+    const segs = await transcribeVideo(buf, m.mime === "video/webm" ? "webm" : "mp4", m.language);
+    await db().begin(async (tx) => {
+      await tx`DELETE FROM transcripts WHERE ref_id = ${refId} AND source = 'asr'`;
+      for (const sgm of segs) {
+        await tx`INSERT INTO transcripts (ref_id, start_ms, end_ms, text, source) VALUES (${refId}, ${sgm.startMs}, ${sgm.endMs}, ${sgm.text.slice(0, 1000)}, 'asr')`;
+      }
+    });
+    await reindexRef(refId);
+    log(`${segs.length} segment(s) transcrit(s)`);
+    return { segments: segs.length, text: segs.map((x) => x.text).join(" ").slice(0, 300) };
   },
   async "maintenance.cleanup"(_, log) {
     const sql = db();

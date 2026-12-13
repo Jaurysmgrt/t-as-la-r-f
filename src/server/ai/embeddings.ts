@@ -3,12 +3,21 @@ import { env } from "../env";
 import { sha256 } from "../security";
 
 /**
- * Fournisseurs d'embeddings interchangeables. Sans clé (offre gratuite), la
- * recherche reste hybride sans vecteurs : plein texte, trigrammes, phonétique et concepts.
+ * Fournisseurs d'embeddings interchangeables.
+ * - « local » (par défaut, gratuit) : multilingual-e5-small exécuté dans le serveur Node via
+ *   transformers.js / ONNX Runtime. Aucun appel externe, aucun coût. Le modèle est lu dans
+ *   .models/ (voir `npm run ai:setup`) ou téléchargé une fois depuis Hugging Face.
+ * - « openai » / « mistral » : API payantes, plafonnées par AI_MONTHLY_BUDGET_USD.
+ * - « none » : recherche hybride sans vecteurs.
  */
 interface Provider {
   name: string;
   model: string;
+  /** vrai si le fournisseur est gratuit et local : pas de budget à vérifier */
+  free?: boolean;
+  /** préfixes attendus par le modèle (e5 : « query: » / « passage: ») */
+  queryPrefix?: string;
+  docPrefix?: string;
   /** coût estimé en micro-dollars par 1000 tokens */
   microUsdPer1k: number;
   embed(texts: string[]): Promise<number[][]>;
@@ -50,8 +59,46 @@ function mistral(): Provider {
   };
 }
 
+type Extractor = (texts: string[], opts: { pooling: "mean"; normalize: boolean }) => Promise<{ tolist(): number[][] }>;
+const g = globalThis as unknown as { __tlrExtractor?: Promise<Extractor> };
+
+async function localExtractor(): Promise<Extractor> {
+  if (!g.__tlrExtractor) {
+    g.__tlrExtractor = (async () => {
+      const { pipeline, env: hf } = await import("@huggingface/transformers");
+      const { join } = await import("node:path");
+      hf.localModelPath = process.env.LOCAL_MODEL_DIR ?? join(process.cwd(), ".models") + "/";
+      hf.allowRemoteModels = process.env.ALLOW_MODEL_DOWNLOAD !== "false";
+      if (process.env.VERCEL) hf.cacheDir = "/tmp/hf-cache";
+      return (await pipeline("feature-extraction", "Xenova/multilingual-e5-small", { dtype: "q8" })) as unknown as Extractor;
+    })();
+    g.__tlrExtractor.catch(() => (g.__tlrExtractor = undefined));
+  }
+  return g.__tlrExtractor;
+}
+
+function local(): Provider {
+  return {
+    name: "local",
+    model: "multilingual-e5-small-q8",
+    microUsdPer1k: 0,
+    free: true,
+    queryPrefix: "query: ",
+    docPrefix: "passage: ",
+    async embed(texts) {
+      const ex = await localExtractor();
+      const out: number[][] = [];
+      for (let i = 0; i < texts.length; i += 16) {
+        out.push(...(await ex(texts.slice(i, i + 16), { pooling: "mean", normalize: true })).tolist());
+      }
+      return out;
+    },
+  };
+}
+
 export function embeddingProvider(): Provider | null {
   const e = env();
+  if (e.EMBEDDINGS_PROVIDER === "local") return local();
   if (e.EMBEDDINGS_PROVIDER === "openai" && e.OPENAI_API_KEY) return openai();
   if (e.EMBEDDINGS_PROVIDER === "mistral" && e.MISTRAL_API_KEY) return mistral();
   return null;
@@ -72,6 +119,7 @@ export async function withinAiBudget(): Promise<boolean> {
 const approxTokens = (s: string) => Math.ceil(s.length / 4);
 
 async function track(p: Provider, op: string, texts: string[]) {
+  if (p.free) return;
   const units = texts.reduce((n, t) => n + approxTokens(t), 0);
   await db()`INSERT INTO ai_usage (provider, model, operation, units, cost_micro_usd)
     VALUES (${p.name}, ${p.model}, ${op}, ${units}, ${Math.ceil((units / 1000) * p.microUsdPer1k)})`;
@@ -87,9 +135,9 @@ export async function embedQuery(text: string): Promise<{ provider: string; mode
   const cached = await db()<{ embedding: string }[]>`
     SELECT embedding::text FROM embedding_cache WHERE provider = ${p.name} AND model = ${p.model} AND text_hash = ${h}`;
   if (cached[0]) return { provider: p.name, model: p.model, vector: cached[0].embedding };
-  if (!(await withinAiBudget())) return null;
+  if (!p.free && !(await withinAiBudget())) return null;
   try {
-    const [vec] = await p.embed([text]);
+    const [vec] = await p.embed([`${p.queryPrefix ?? ""}${text}`]);
     await track(p, "query", [text]);
     const lit = toVectorLiteral(vec);
     await db()`INSERT INTO embedding_cache (provider, model, text_hash, embedding)
@@ -105,7 +153,7 @@ export async function embedQuery(text: string): Promise<{ provider: string; mode
 export async function embedPendingRefs(limit = 64): Promise<{ embedded: number; skipped: string | null }> {
   const p = embeddingProvider();
   if (!p) return { embedded: 0, skipped: "Aucun fournisseur d'embeddings configuré." };
-  if (!(await withinAiBudget())) return { embedded: 0, skipped: "Budget IA mensuel atteint ou nul." };
+  if (!p.free && !(await withinAiBudget())) return { embedded: 0, skipped: "Budget IA mensuel atteint ou nul." };
   const rows = await db()<{ id: string; doc: string }[]>`
     SELECT r.id, left(r.title || '. ' || r.description || '. ' || r.search_text, 2000) AS doc
     FROM refs r
@@ -114,7 +162,7 @@ export async function embedPendingRefs(limit = 64): Promise<{ embedded: number; 
       AND (e.ref_id IS NULL OR e.content_hash <> md5(left(r.title || '. ' || r.description || '. ' || r.search_text, 2000)))
     LIMIT ${limit}`;
   if (!rows.length) return { embedded: 0, skipped: null };
-  const vectors = await p.embed(rows.map((r) => r.doc));
+  const vectors = await p.embed(rows.map((r) => `${p.docPrefix ?? ""}${r.doc}`));
   await track(p, "index", rows.map((r) => r.doc));
   for (let i = 0; i < rows.length; i++) {
     await db()`INSERT INTO ref_embeddings (ref_id, provider, model, content_hash, embedding)

@@ -33,7 +33,7 @@ const nextConfig: NextConfig = {
   cacheComponents: false,
   partialPrefetching: false,
   poweredByHeader: false,
-  serverExternalPackages: ["sharp", "@node-rs/argon2", "postgres"],
+  serverExternalPackages: ["sharp", "@node-rs/argon2", "postgres", "@huggingface/transformers", "onnxruntime-node", "tesseract.js", "ffmpeg-static", "@ffprobe-installer/ffprobe"],
   experimental: {
     serverActions: { bodySizeLimit: "64mb" },
   },

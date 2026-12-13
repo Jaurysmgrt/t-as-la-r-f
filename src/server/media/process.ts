@@ -1,14 +1,12 @@
-import { execFile } from "node:child_process";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { promisify } from "node:util";
 import sharp from "sharp";
+import { ocrImage, runFfmpeg, runFfprobe } from "./tools";
 import { db } from "../db";
 import { storage } from "../storage";
 import { sha256 } from "../security";
 
-const run = promisify(execFile);
 
 export const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
 export const MAX_VIDEO_BYTES = 60 * 1024 * 1024;
@@ -67,21 +65,6 @@ async function dominantColor(input: Buffer): Promise<string> {
   return `#${[dominant.r, dominant.g, dominant.b].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
 }
 
-async function ocr(input: Buffer): Promise<string | null> {
-  const dir = await mkdtemp(join(tmpdir(), "tlr-ocr-"));
-  try {
-    const png = join(dir, "in.png");
-    await sharp(input, { animated: false }).greyscale().resize({ width: 1400, withoutEnlargement: true }).png().toFile(png);
-    const { stdout } = await run("tesseract", [png, "stdout", "-l", "fra+eng", "--psm", "11"], { timeout: 20_000 });
-    const text = stdout.replace(/\s+/g, " ").trim();
-    return text.length >= 3 ? text.slice(0, 2000) : null;
-  } catch {
-    return null; // tesseract absent (hébergement serverless) : l'OCR est simplement ignoré
-  } finally {
-    await rm(dir, { recursive: true, force: true });
-  }
-}
-
 export interface IngestResult {
   id: string;
   duplicateOf: string | null;
@@ -129,14 +112,14 @@ export async function ingestMedia(
         const ext = mime === "video/webm" ? "webm" : "mp4";
         const src = join(dir, `in.${ext}`);
         await writeFile(src, buf);
-        const { stdout } = await run("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height:format=duration", "-of", "json", src], { timeout: 20_000 });
+        const { stdout } = await runFfprobe(["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height:format=duration", "-of", "json", src], 20_000);
         const probe = JSON.parse(stdout) as { streams?: { width: number; height: number }[]; format?: { duration?: string } };
         if (!probe.streams?.length) throw new MediaError("Aucune piste vidéo lisible : fichier corrompu ?");
         width = probe.streams[0].width;
         height = probe.streams[0].height;
         duration = Math.round(Number(probe.format?.duration ?? 0) * 1000);
         const frame = join(dir, "poster.jpg");
-        await run("ffmpeg", ["-v", "error", "-ss", duration > 1500 ? "1" : "0", "-i", src, "-frames:v", "1", "-q:v", "3", frame], { timeout: 30_000 });
+        await runFfmpeg(["-v", "error", "-ss", duration > 1500 ? "1" : "0", "-i", src, "-frames:v", "1", "-q:v", "3", frame], 30_000);
         still = await readFile(frame);
         storageKey = `${prefix}/original.${ext}`;
         await storage().put(storageKey, buf, mime);
@@ -169,7 +152,7 @@ export async function ingestMedia(
 
     const dh = await dhash(still);
     const color = await dominantColor(still);
-    const text = opts.runOcr === false || kind === "video" ? null : await ocr(still);
+    const text = opts.runOcr === false ? null : await ocrImage(still);
 
     await db()`INSERT INTO media (id, kind, storage_key, thumb_key, poster_key, mime, bytes, width, height, duration_ms, sha256, dhash,
         dominant_color, has_alpha, ocr_text, visibility, status, created_by)
@@ -184,9 +167,6 @@ export async function ingestMedia(
   } catch (e) {
     for (const k of [storageKey, thumbKey, posterKey]) if (k) await storage().remove(k);
     if (e instanceof MediaError) throw e;
-    if ((e as NodeJS.ErrnoException)?.code === "ENOENT" && kind === "video") {
-      throw new MediaError("Les vidéos ne peuvent pas être traitées sur cet hébergement (ffmpeg absent). Ajoute plutôt un lecteur intégré YouTube, ou une image.");
-    }
     console.error("[media] échec du traitement", e);
     throw new MediaError("Le fichier n'a pas pu être traité. Vérifie qu'il n'est pas corrompu.");
   }

@@ -127,13 +127,23 @@ export async function search(raw: string, filters: SearchFilters = {}, page = 1,
   const $limit = p(pageSize);
   const $offset = p(offset);
 
-  const vecJoin = vec
-    ? `LEFT JOIN ref_embeddings e ON e.ref_id = r.id AND e.provider = ${$vprov} AND e.model = ${$vmodel}`
+  // Vecteurs : on ne retient que les 15 plus proches voisins, classés par rang.
+  // (Les similarités d'e5 sont tassées entre 0,75 et 0,9 : le rang discrimine mieux que la valeur brute.)
+  const vecCte = vec
+    ? `vnn AS (
+        SELECT e.ref_id, 1 - (e.embedding <=> ${$vec}::vector) AS sim,
+          row_number() OVER (ORDER BY e.embedding <=> ${$vec}::vector) AS rk
+        FROM ref_embeddings e WHERE e.provider = ${$vprov} AND e.model = ${$vmodel}
+        ORDER BY e.embedding <=> ${$vec}::vector LIMIT 15
+      ),`
     : "";
-  const vecSim = vec ? `coalesce(1 - (e.embedding <=> ${$vec}::vector), 0)` : "0";
+  const vecJoin = vec ? "LEFT JOIN vnn ON vnn.ref_id = r.id" : "";
+  const vecSim = vec
+    ? "coalesce((1 - (vnn.rk - 1) / 15.0) * least(1, greatest(0, (vnn.sim - 0.78) / 0.08)), 0)"
+    : "0";
 
   const text = `
-    WITH base AS (
+    WITH ${vecCte} base AS (
       SELECT r.*,
         (f_unaccent(lower(r.title)) = ${$norm}
           OR EXISTS (SELECT 1 FROM ref_terms t WHERE t.ref_id = r.id
@@ -156,7 +166,7 @@ export async function search(raw: string, filters: SearchFilters = {}, page = 1,
           OR r.search_tsv_fr @@ to_tsquery('fr_unaccent', ${$tsAllFr})
           OR ${$trgq} <% r.search_text
           OR (${$phon} <> '' AND ${$phon} <% r.phonetic)
-          ${vec ? `OR (e.embedding IS NOT NULL AND (e.embedding <=> ${$vec}::vector) < 0.55)` : ""}
+          ${vec ? "OR (vnn.ref_id IS NOT NULL AND vnn.rk <= 8 AND vnn.sim > 0.8)" : ""}
         )
     ), scored AS (
       SELECT b.*,
@@ -167,7 +177,7 @@ export async function search(raw: string, filters: SearchFilters = {}, page = 1,
           + 2.2 * b.trg
           + 1.3 * b.phon
           + 0.5 * least(2, b.concepts_hit)
-          + 2.5 * b.vsim
+          + 1.6 * b.vsim
           + CASE WHEN ${$hint}::text IS NOT NULL AND b.media_type = ${$hint}::text THEN 0.35 ELSE 0 END
           + 0.12 * ln(1 + b.views + b.shares * 3)
         ) AS score
@@ -195,7 +205,7 @@ export async function search(raw: string, filters: SearchFilters = {}, page = 1,
     if (Number(r.phon) > 0.6 && !r.exact && Number(r.trg) < 0.6) why.push("Se prononce pareil");
     if (Number(r.covered) > 0) why.push(`${r.covered} mot${Number(r.covered) > 1 ? "s" : ""} de ta recherche`);
     if (Number(r.concepts_hit) > 0) why.push("Même situation ou émotion");
-    if (Number(r.vsim) > 0.5) why.push("Sens proche");
+    if (Number(r.vsim) > 0.45) why.push("Sens proche");
     return { ...(r as unknown as CardRef), score: Number(r.score), why };
   });
 

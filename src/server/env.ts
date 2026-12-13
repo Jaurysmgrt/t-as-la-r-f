@@ -10,7 +10,7 @@ const schema = z.object({
   MAIL_DRIVER: z.enum(["log", "resend"]).default("log"),
   RESEND_API_KEY: z.string().optional(),
   MAIL_FROM: z.string().optional(),
-  EMBEDDINGS_PROVIDER: z.enum(["none", "openai", "mistral"]).default("none"),
+  EMBEDDINGS_PROVIDER: z.enum(["none", "local", "openai", "mistral"]).default("local"),
   OPENAI_API_KEY: z.string().optional(),
   MISTRAL_API_KEY: z.string().optional(),
   AI_MONTHLY_BUDGET_USD: z.coerce.number().min(0).default(0),

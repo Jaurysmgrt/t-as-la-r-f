@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActButton, ActForm } from "../../widgets";
-import { addRefSource, addRelation, clearPrimaryMedia, deleteRef, removeGalleryMedia, removeRefSource, removeRelation, saveTranscript, uploadRefMedia } from "../../actions";
+import { addRefSource, addRelation, clearPrimaryMedia, deleteRef, removeGalleryMedia, removeRefSource, removeRelation, saveTranscript, transcribeNow, uploadRefMedia } from "../../actions";
 import { db } from "@/server/db";
 import { can } from "@/server/permissions";
 import { requireStudio } from "@/server/studio";
@@ -151,6 +151,9 @@ export default async function EditRef({ params }: { params: Promise<{ id: string
 
         <section className="panel">
           <h2>Transcription / sous-titres</h2>
+          {r.media_kind === "video" && (
+            <ActButton action={transcribeNow.bind(null, id)} label="Transcrire automatiquement (IA locale, gratuite)" className="btn btn-sm btn-primary" />
+          )}
           <p className="small muted">Une ligne par réplique. Préfixe facultatif en secondes ou mm:ss (ex. « 1:02.5 C&apos;est pas faux »). Le texte est indexé par la recherche.</p>
           <ActForm action={saveTranscript.bind(null, id)}>
             <textarea name="transcript" className="textarea" defaultValue={transcriptText} style={{ minHeight: 140 }} aria-label="Transcription" />

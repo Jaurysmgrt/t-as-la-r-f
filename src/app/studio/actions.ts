@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import QRCode from "qrcode";
 import { z } from "zod";
 import type { ActionResult } from "@/app/actions/result";
@@ -9,6 +10,19 @@ import { AuthError, assertPermission, assertUser, requestMeta } from "@/server/a
 import { reindexRef } from "@/server/catalog/indexing";
 import { db } from "@/server/db";
 import { enqueue, runNextJob, syncSource } from "@/server/jobs";
+import { embedPendingRefs } from "@/server/ai/embeddings";
+
+/** Après la réponse : traite la file (embeddings, transcription) sans faire attendre l'interface. */
+function drainQueueLater() {
+  after(async () => {
+    try {
+      await embedPendingRefs(16);
+      for (let i = 0; i < 5 && (await runNextJob()); i++);
+    } catch (e) {
+      console.error("[after]", e);
+    }
+  });
+}
 import { deleteMedia, ingestMedia, MediaError } from "@/server/media/process";
 import { ROLES, type Permission } from "@/server/permissions";
 import { newTotpSecret, verifyTotp } from "@/server/security";
@@ -135,7 +149,7 @@ export async function saveRef(_: R<{ id: string }> | null, form: FormData): Prom
         WHERE id IN (SELECT primary_media_id FROM refs WHERE id = ${id!} UNION SELECT media_id FROM ref_media WHERE ref_id = ${id!})`;
     });
     await reindexRef(id!);
-    await enqueue("embeddings.index", {}, { dedupeKey: "embeddings.index" });
+    drainQueueLater();
     await audit(a.id, d.id ? "catalog.update" : "catalog.create", { type: "ref", id: id! }, { title: d.title, status: d.moderation_status }, a.ipHash);
     revalidatePath(`/ref/${slug}`);
     return { ok: true, message: d.id ? "Référence enregistrée" : "Référence créée", data: { id: id! } };
@@ -191,9 +205,13 @@ export async function uploadRefMedia(refId: string, form: FormData): Promise<R<{
     }
     await db()`UPDATE media SET visibility = ${visibility} WHERE id = ${m.id}`;
     await reindexRef(refId);
+    const [mk] = await db()<{ kind: string }[]>`SELECT kind FROM media WHERE id = ${m.id}`;
+    if (mk?.kind === "video") await enqueue("media.transcribe", { refId, mediaId: m.id }, { dedupeKey: `asr:${refId}` });
+    drainQueueLater();
     await audit(a.id, "catalog.media_upload", { type: "ref", id: refId }, { media: m.id, duplicateOf: m.duplicateOf }, a.ipHash);
+    const asrNote = mk?.kind === "video" ? " La transcription automatique démarre en arrière-plan." : "";
     const dupNote = m.duplicateOf ? " Ce fichier existait déjà : il a été réutilisé." : m.nearDuplicates.length ? ` ${m.nearDuplicates.length} image(s) très proche(s) déjà au catalogue : vérifie la page Qualité.` : "";
-    return { ok: true, message: `Média ajouté.${dupNote}`, data: { duplicates: m.nearDuplicates.length } };
+    return { ok: true, message: `Média ajouté.${dupNote}${asrNote}`, data: { duplicates: m.nearDuplicates.length } };
   }, ["/studio/catalogue"]);
 }
 
@@ -259,6 +277,23 @@ export async function removeRelation(fromId: string, toId: string, kind: string)
     await db()`DELETE FROM ref_relations WHERE from_id = ${fromId} AND to_id = ${toId} AND kind = ${kind}`;
     await audit(a.id, "catalog.relation_remove", { type: "ref", id: fromId }, { to: toId, kind });
     return { ok: true, message: "Lien retiré" };
+  }, ["/studio/catalogue"]);
+}
+
+/** Lance la transcription automatique (Whisper local) de la vidéo principale. */
+export async function transcribeNow(refId: string) {
+  return act("catalog.edit", async (a) => {
+    const jobId = await enqueue("media.transcribe", { refId }, { dedupeKey: `asr:${refId}` });
+    if (!jobId) return { ok: false, error: "Une transcription est déjà en cours." };
+    await audit(a.id, "catalog.transcribe", { type: "ref", id: refId });
+    const start = Date.now();
+    while (Date.now() - start < 55_000) {
+      const [j] = await db()<{ status: string; last_error: string | null; result: { segments?: number } | null }[]>`SELECT status, last_error, result FROM jobs WHERE id = ${jobId}`;
+      if (j.status === "done") return { ok: true, message: `Transcription terminée : ${j.result?.segments ?? 0} segment(s)` };
+      if (j.status === "failed") return { ok: false, error: `Échec : ${j.last_error}` };
+      if (!(await runNextJob())) await new Promise((r) => setTimeout(r, 500));
+    }
+    return { ok: true, message: "Transcription lancée : elle se termine en arrière-plan." };
   }, ["/studio/catalogue"]);
 }
 
@@ -334,6 +369,8 @@ export async function approveContribution(id: string, form: FormData) {
       if (c.user_id) await tx`UPDATE users SET role = 'contributor' WHERE id = ${c.user_id} AND role = 'user'`;
     });
     await reindexRef(refId!);
+    if (c.media_id) await enqueue("media.transcribe", { refId, mediaId: c.media_id }, { dedupeKey: `asr:${refId}` });
+    drainQueueLater();
     await audit(a.id, "moderation.approve", { type: "contribution", id: c.id }, { ref: refId, mode }, a.ipHash);
     return { ok: true, message: mode === "merge" ? "Fusionnée avec la fiche existante" : mode === "draft" ? "Acceptée en brouillon" : "Publiée" };
   }, ["/studio/moderation", "/studio", "/"]);

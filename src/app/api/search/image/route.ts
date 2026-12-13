@@ -1,31 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
-import sharp from "sharp";
 import { dhash, sniffMime } from "@/server/media/process";
+import { ocrImage } from "@/server/media/tools";
 import { search, searchByDhash, logSearch } from "@/server/search/engine";
 import { rateLimit, visitorHash } from "@/server/security";
-import { execFile } from "node:child_process";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { promisify } from "node:util";
-
-const run = promisify(execFile);
-
-async function ocrText(buf: Buffer): Promise<string | null> {
-  const dir = await mkdtemp(join(tmpdir(), "tlr-q-"));
-  try {
-    const p = join(dir, "q.png");
-    await sharp(buf, { animated: false }).greyscale().resize({ width: 1400, withoutEnlargement: true }).png().toFile(p);
-    const { stdout } = await run("tesseract", [p, "stdout", "-l", "fra+eng", "--psm", "11"], { timeout: 15_000 });
-    const t = stdout.replace(/[^\p{L}\p{N}'’ ]+/gu, " ").replace(/\s+/g, " ").trim();
-    return t.split(" ").filter((w) => w.length > 2).length >= 2 ? t.slice(0, 200) : null;
-  } catch {
-    return null;
-  } finally {
-    await rm(dir, { recursive: true, force: true });
-  }
-}
-
 /**
  * Recherche par image : empreinte perceptuelle (images identiques ou recadrées/compressées)
  * + texte lu dans l'image (OCR) pour retrouver une réplique incrustée. L'image envoyée n'est pas conservée.
@@ -46,7 +23,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const hash = await dhash(buf);
-    const [visual, text] = await Promise.all([searchByDhash(hash, 12), ocrText(buf)]);
+    const [visual, text] = await Promise.all([searchByDhash(hash, 12), ocrImage(buf).then((t) => t?.slice(0, 200) ?? null)]);
     const textual = text ? await search(text, {}, 1, 12) : null;
     if (textual) await logSearch(textual, visitor, "image_ocr");
     return NextResponse.json({
