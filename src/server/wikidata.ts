@@ -32,7 +32,7 @@ export interface WdMeme {
 
 /** Sujets écartés de la publication automatique (haine, violences, sexualité, drames réels). */
 const BLOCK =
-  /\b(nazi|hitler|holocaust|shoah|antis[eé]mit|racis|n[i1]gg|kkk|klan|terror|jihad|isis|massacre|shooting|fusillade|tuerie|murder|meurtre|suicide|self-harm|porn|sexual|sexuel|rape|viol |p[eé]do|swastika|croix gamm|white supremac|supr[eé]mac|happy merchant|alt-right|incel|genocid|g[eé]nocid|lynch|slur|hate symbol|symbole de haine|beheading|d[eé]capit|killed|tu[eé] par|police brutality|violences polici|assassin|war crime|crime de guerre|abuse|maltrait|torture|overdose|animal cruelty|scandal|extramarital|affaire de|data breach|fuite de donn|leak|controvers|harass|harc[eè]lement|doxx|fraud|escroqu|lawsuit|conspiracy theor|th[eé]orie du complot|far-right|extr[eê]me droite|neo-?nazi|white nationalis)/i;
+  /\b(nazi|hitler|holocaust|shoah|antis[eé]mit|racis|n[i1]gg|kkk|klan|terror|jihad|isis|massacre|shooting|fusillade|tuerie|murder|meurtre|suicide|self-harm|porn|sexual|sexuel|rape|viol |p[eé]do|swastika|croix gamm|white supremac|supr[eé]mac|happy merchant|alt-right|incel|genocid|g[eé]nocid|lynch|slur|hate symbol|symbole de haine|beheading|d[eé]capit|killed|tu[eé] par|police brutality|violences polici|assassin|war crime|crime de guerre|abuse|maltrait|torture|overdose|animal cruelty|scandal|extramarital|affaire de|data breach|fuite de donn|leak|controvers|harass|harc[eè]lement|doxx|fraud|escroqu|lawsuit|conspiracy theor|th[eé]orie du complot|far-right|extr[eê]me droite|neo-?nazi|white nationalis|boku no pico|hentai|shotacon|lolicon|\bgore\b|shock site|site web choc|screamer|goatse|tubgirl|lemon party|blue waffle|meatspin|2 girls 1 cup|metamorphosis \(manga\))/i;
 
 export function isBlocked(...texts: (string | null | undefined)[]): boolean {
   return texts.some((t) => !!t && BLOCK.test(t));
@@ -114,7 +114,7 @@ export const WIKI_CATEGORIES: { lang: WikiLang; title: string; depth: number }[]
   { lang: "en", title: "Category:Viral videos", depth: 1 },
   { lang: "en", title: "Category:Internet slang", depth: 0 },
   { lang: "fr", title: "Catégorie:Mème Internet", depth: 2 },
-  { lang: "fr", title: "Catégorie:Phénomène Internet", depth: 1 },
+  { lang: "fr", title: "Catégorie:Phénomène Internet", depth: 0 },
   { lang: "fr", title: "Catégorie:Vidéo virale", depth: 1 },
 ];
 
