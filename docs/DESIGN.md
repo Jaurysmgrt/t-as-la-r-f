@@ -13,10 +13,10 @@ Concept : **Nuit électrique.** Un fond nuit teinté de bleu, sur lequel les mem
 | `--ink-2` / `--ink-3` texte secondaire / discret | #B9BEE6 / #8F95C4 |
 | `--cobalt` actions, état actif | #3D4BFF bleu électrique |
 | `--cobalt-ink` liens sur fond nuit | #9AA3FF |
-| `--lemon` rare : sélection, sponsorisé, compteurs | #FFC93C |
-| `--tone-1…6` fiches sans média | bleu #3D4BFF, rose #FF4D8D, jaune #FFC93C, menthe #2EE6C5, violet #7A5CFF, orange #FF7A3D, chacun avec sa couleur de texte (`--tone-n-ink`) pour rester lisible |
+| `--lemon` rare : sélection, sponsorisé, compteurs | #C9BCFF lilas |
+| `--tone-1…6` fiches sans média, **selon l'époque** | avant 2000 #C2389E prune, 2000–2009 #9B4DFF violet, 2010–2014 #6236FF ultraviolet, 2015–2019 #3D4BFF électrique, depuis 2020 #1793FF bleu ciel, inconnue #2A2F7A ; texte blanc. On lit l'âge d'une ref à sa couleur. |
 
-Règles : un seul thème, sombre. Le bleu électrique ne décore pas, il signale ce qu'on peut faire. Les couleurs franches sont réservées aux médias et aux fiches. Pas de dégradé décoratif, pas de contour épais, pas d'ombre décalée.
+Règles : un seul thème, sombre. Le bleu électrique ne décore pas, il signale ce qu'on peut faire. Pas de jaune ni de multicolore : les fiches restent dans la famille bleu–violet, ce sont les vrais médias qui apportent la couleur. Pas de dégradé décoratif, pas de contour épais, pas d'ombre décalée.
 
 ## Typographie
 

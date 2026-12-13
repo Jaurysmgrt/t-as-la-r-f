@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, Image, Linking, Pressable, ScrollView, Share, StyleSheet, Text, View } from "react-native";
 import { api, type Detail as D } from "./api";
 import { RefCard } from "./RefCard";
-import { C, F, eraLabel, toneFor } from "./theme";
+import { C, F, eraLabel, eraTone } from "./theme";
 
 const ORIGIN = { confirmed: "Origine confirmée", estimated: "Origine estimée", unknown: "Origine inconnue" } as const;
 
@@ -24,7 +24,7 @@ export function Detail({ slug, onOpen, onBack }: { slug: string; onOpen: (slug: 
   if (!ref) return <View style={s.center}><ActivityIndicator color={C.blueSoft} /></View>;
 
   const quote = ref.quotes[0] ?? ref.quote;
-  const tone = toneFor(ref.slug);
+  const tone = eraTone(ref.era);
   return (
     <ScrollView contentContainerStyle={s.wrap}>
       <Pressable onPress={onBack} accessibilityRole="button" style={s.back}><Text style={s.backTxt}>‹ Retour</Text></Pressable>

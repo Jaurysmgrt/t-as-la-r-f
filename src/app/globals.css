@@ -18,19 +18,17 @@
   --periwinkle-soft: #22277a;
   --cobalt: #3d4bff;         /* bleu électrique : actions, état actif */
   --cobalt-ink: #9aa3ff;     /* liens et rappels sur fond nuit */
-  --lemon: #ffc93c;          /* jaune : rare, « trouvé », sponsorisé */
-  --pink: #ff4d8d;
-  --mint: #2ee6c5;
+  --lemon: #c9bcff;          /* lilas : rare, sélection, sponsorisé, compteurs */
   --danger: #ff5c7a;
   --ok: #2ee6a0;
 
-  /* Tons des fiches sans média : couleurs franches, texte adapté */
-  --tone-1: #3d4bff; --tone-1-ink: #ffffff;
-  --tone-2: #ff4d8d; --tone-2-ink: #0c0e22;
-  --tone-3: #ffc93c; --tone-3-ink: #0c0e22;
-  --tone-4: #2ee6c5; --tone-4-ink: #0c0e22;
-  --tone-5: #7a5cff; --tone-5-ink: #ffffff;
-  --tone-6: #ff7a3d; --tone-6-ink: #0c0e22;
+  /* Tons des fiches sans média, selon l'époque : du violet (ancien) au bleu ciel électrique (récent) */
+  --tone-1: #c2389e; --tone-1-ink: #ffffff;   /* avant 2000 */
+  --tone-2: #9b4dff; --tone-2-ink: #ffffff;   /* 2000–2009 */
+  --tone-3: #6236ff; --tone-3-ink: #ffffff;   /* 2010–2014 */
+  --tone-4: #3d4bff; --tone-4-ink: #ffffff;   /* 2015–2019 */
+  --tone-5: #1793ff; --tone-5-ink: #ffffff;   /* depuis 2020 */
+  --tone-6: #2a2f7a; --tone-6-ink: #ffffff;   /* époque inconnue */
 
   /* Typographie : Unbounded (titres, large et ronde), Instrument Sans (texte) */
   --font-display: "Unbounded Variable", "Unbounded", ui-sans-serif, system-ui, sans-serif;
@@ -328,6 +326,12 @@ p { margin: 0; }
 .timeline a { flex: 1 0 140px; padding: 0 var(--s-4) var(--s-3) 0; text-decoration: none; position: relative; }
 .timeline a::before { content: ""; position: absolute; top: calc(-1 * var(--s-4) - 7px); left: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--paper); border: 2px solid var(--ink); transition: background var(--dur-2); }
 .timeline a:hover::before { background: var(--cobalt); border-color: var(--cobalt); }
+.timeline a[data-tone="1"]::before { background: var(--tone-1); border-color: var(--tone-1); }
+.timeline a[data-tone="2"]::before { background: var(--tone-2); border-color: var(--tone-2); }
+.timeline a[data-tone="3"]::before { background: var(--tone-3); border-color: var(--tone-3); }
+.timeline a[data-tone="4"]::before { background: var(--tone-4); border-color: var(--tone-4); }
+.timeline a[data-tone="5"]::before { background: var(--tone-5); border-color: var(--tone-5); }
+.timeline a[data-tone="6"]::before { background: var(--tone-6); border-color: var(--tone-6); }
 .timeline strong { display: block; font-family: var(--font-display); font-weight: 600; font-size: var(--t-xl); letter-spacing: -0.02em; }
 .timeline span { font-size: var(--t-xs); color: var(--ink-3); }
 
@@ -335,9 +339,9 @@ p { margin: 0; }
 .stack-card { display: grid; gap: 10px; text-decoration: none; }
 .stack-card .pile { position: relative; height: 150px; }
 .stack-card .pile > div { position: absolute; inset: 0; border-radius: var(--r-card); border: 0; background: var(--card); padding: 16px; font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; line-height: 1.05; display: flex; align-items: flex-end; transition: transform var(--dur-3) var(--ease-spring); }
-.stack-card .pile > div:nth-child(1) { transform: rotate(-4deg) translate(-6px, 6px); background: var(--tone-5); color: #fff; }
-.stack-card .pile > div:nth-child(2) { transform: rotate(3deg) translate(6px, 2px); background: var(--tone-2); color: #0c0e22; }
-.stack-card .pile > div:nth-child(3) { background: var(--tone-1); color: #fff; }
+.stack-card .pile > div:nth-child(1) { transform: rotate(-4deg) translate(-6px, 6px); background: var(--tone-3); color: #fff; }
+.stack-card .pile > div:nth-child(2) { transform: rotate(3deg) translate(6px, 2px); background: var(--tone-5); color: #fff; }
+.stack-card .pile > div:nth-child(3) { background: var(--cobalt); color: #fff; }
 .stack-card:hover .pile > div:nth-child(1) { transform: rotate(-8deg) translate(-14px, 8px); }
 .stack-card:hover .pile > div:nth-child(2) { transform: rotate(6deg) translate(14px, 0); }
 .stack-card h3 { font-size: var(--t-lg); }

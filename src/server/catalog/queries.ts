@@ -134,4 +134,4 @@ export async function editorialSlots(zone: string) {
     ORDER BY position, id`;
 }
 
-export { toneFor, eraLabel, MEDIA_LABELS, LANG_LABELS, RELATION_LABELS } from "@/lib/format";
+export { toneFor, eraTone, eraLabel, MEDIA_LABELS, LANG_LABELS, RELATION_LABELS } from "@/lib/format";

@@ -1,5 +1,15 @@
 /** Fonctions d'affichage pures, utilisables côté client et serveur. */
 
+/** Couleur d'une fiche selon son époque : 1 avant 2000 … 5 depuis 2020, 6 inconnue. */
+export function eraTone(start: number | null | undefined): number {
+  if (!start) return 6;
+  if (start < 2000) return 1;
+  if (start < 2010) return 2;
+  if (start < 2015) return 3;
+  if (start < 2020) return 4;
+  return 5;
+}
+
 export function toneFor(slug: string): number {
   let h = 0;
   for (const c of slug) h = (h * 31 + c.charCodeAt(0)) >>> 0;

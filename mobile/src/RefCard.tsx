@@ -1,12 +1,12 @@
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import type { Card } from "./api";
-import { C, F, eraLabel, toneFor } from "./theme";
+import { C, F, eraLabel, eraTone } from "./theme";
 
 const TYPE = { image: "Image", gif: "GIF", video: "Vidéo", text: "Réplique" } as const;
 
 export function RefCard({ r, onPress }: { r: Card; onPress: () => void }) {
   const era = eraLabel(r.era);
-  const tone = toneFor(r.slug);
+  const tone = eraTone(r.era);
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [s.card, pressed && { transform: [{ scale: 0.985 }] }]} accessibilityRole="button" accessibilityLabel={`${r.title}. ${r.description}`}>
       {r.media ? (

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { CardRef } from "@/lib/types";
-import { eraLabel, MEDIA_LABELS, mediaUrl, toneFor } from "@/lib/format";
+import { eraLabel, eraTone, MEDIA_LABELS, mediaUrl } from "@/lib/format";
 
 /**
  * Une fiche. Avec média : la miniature. Sans média (catalogue textuel) : la réplique
@@ -12,7 +12,7 @@ export function RefCard({ r, why, priority = false }: { r: CardRef; why?: string
   const ratio = r.width && r.height ? `${r.width} / ${r.height}` : undefined;
   const ext = !hasMedia && r.thumb_url ? r.thumb_url : null;
   return (
-    <Link href={`/ref/${r.slug}`} className="fiche" data-tone={toneFor(r.slug)} prefetch={false}>
+    <Link href={`/ref/${r.slug}`} className="fiche" data-tone={eraTone(r.era_start)} prefetch={false}>
       {hasMedia ? (
         <div className="fiche-media" style={{ aspectRatio: ratio, background: r.dominant_color ?? undefined }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}

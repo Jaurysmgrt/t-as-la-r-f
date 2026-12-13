@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { RefActions } from "@/components/client/RefActions";
 import { RefCard } from "@/components/RefCard";
 import { currentUser } from "@/server/auth";
-import { eraLabel, getRefBySlug, LANG_LABELS, MEDIA_LABELS, RELATION_LABELS, toneFor } from "@/server/catalog/queries";
+import { eraLabel, getRefBySlug, LANG_LABELS, MEDIA_LABELS, RELATION_LABELS, eraTone } from "@/server/catalog/queries";
 import { db } from "@/server/db";
 import { can } from "@/server/permissions";
 import { similarRefs } from "@/server/search/engine";
@@ -101,7 +101,7 @@ export default async function RefPage({ params }: { params: Params }) {
       )}
       <article className="ref-layout">
         <div>
-        <div className="ref-stage" data-tone={toneFor(ref.slug)} style={{ viewTransitionName: `ref-${ref.slug}` }}>
+        <div className="ref-stage" data-tone={eraTone(ref.era_start)} style={{ viewTransitionName: `ref-${ref.slug}` }}>
           {hasMedia && ref.media_kind === "video" ? (
             <video src={mediaUrl(ref.primary_media_id!, "original")} poster={mediaUrl(ref.primary_media_id!, "poster")} controls playsInline preload="metadata" />
           ) : hasMedia ? (
@@ -113,7 +113,7 @@ export default async function RefPage({ params }: { params: Params }) {
             // eslint-disable-next-line @next/next/no-img-element
             <img src={ref.preview_url ?? ref.thumb_url ?? ""} alt={`${ref.title} : ${ref.description}`} referrerPolicy="no-referrer" />
           ) : (
-            <div className={`fiche-quote`} style={{ background: `var(--tone-${toneFor(ref.slug)})` }}>
+            <div className={`fiche-quote`} style={{ background: `var(--tone-${eraTone(ref.era_start)})` }}>
               {quotes[0] ? <q>{quotes[0]}</q> : <span>{ref.title}</span>}
             </div>
           )}

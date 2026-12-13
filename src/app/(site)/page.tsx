@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { eraTone } from "@/lib/format";
 import { SearchBox } from "@/components/client/SearchBox";
 import { RefCard, RefWall } from "@/components/RefCard";
 import { Sparkline } from "@/components/Sparkline";
@@ -154,11 +155,11 @@ export default async function Home() {
         <section className="section" aria-labelledby="t-time">
           <div className="section-head">
             <h2 id="t-time">Remonter le temps</h2>
-            <p>Les références classées par époque d&apos;origine.</p>
+            <p>Les références classées par époque d&apos;origine. Chaque époque a sa couleur, de la prune des plus anciennes au bleu ciel des plus récentes.</p>
           </div>
           <nav className="timeline" aria-label="Époques">
             {decades.map((d) => (
-              <Link key={d.decade} href={`/epoques/${d.decade}`}>
+              <Link key={d.decade} href={`/epoques/${d.decade}`} data-tone={eraTone(d.decade)}>
                 <strong>{d.decade}s</strong>
                 <span>
                   {d.count} référence{d.count > 1 ? "s" : ""}
