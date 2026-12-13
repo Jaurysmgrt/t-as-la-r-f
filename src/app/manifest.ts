@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Retrouve n'importe quel meme à partir d'un souvenir flou.",
     start_url: "/",
     display: "standalone",
-    background_color: "#eef0f7",
-    theme_color: "#2e3fd9",
+    background_color: "#0c0e22",
+    theme_color: "#0c0e22",
     lang: "fr",
     icons: [
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },

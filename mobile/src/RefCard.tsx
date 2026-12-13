@@ -1,21 +1,22 @@
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import type { Card } from "./api";
-import { C, eraLabel, toneFor } from "./theme";
+import { C, F, eraLabel, toneFor } from "./theme";
 
 const TYPE = { image: "Image", gif: "GIF", video: "Vidéo", text: "Réplique" } as const;
 
 export function RefCard({ r, onPress }: { r: Card; onPress: () => void }) {
   const era = eraLabel(r.era);
+  const tone = toneFor(r.slug);
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [s.card, pressed && { opacity: 0.85 }]} accessibilityRole="button" accessibilityLabel={`${r.title}. ${r.description}`}>
+    <Pressable onPress={onPress} style={({ pressed }) => [s.card, pressed && { transform: [{ scale: 0.985 }] }]} accessibilityRole="button" accessibilityLabel={`${r.title}. ${r.description}`}>
       {r.media ? (
         <View>
-          <Image source={{ uri: r.media.thumb }} style={[s.thumb, { backgroundColor: r.media.color ?? C.paper2 }]} resizeMode="cover" />
+          <Image source={{ uri: r.media.thumb }} style={[s.thumb, { backgroundColor: r.media.color ?? C.surface2 }]} resizeMode="cover" />
           {r.media.credit ? <Text style={s.credit}>{r.media.credit}</Text> : null}
         </View>
       ) : (
-        <View style={[s.quoteBox, { backgroundColor: toneFor(r.slug) }]}>
-          <Text style={s.quote} numberOfLines={4}>{r.quote ? `« ${r.quote} »` : r.title}</Text>
+        <View style={[s.quoteBox, { backgroundColor: tone.bg }]}>
+          <Text style={[s.quote, { color: tone.ink }]} numberOfLines={4}>{r.quote ? `« ${r.quote} »` : r.title}</Text>
         </View>
       )}
       <View style={s.body}>
@@ -28,13 +29,13 @@ export function RefCard({ r, onPress }: { r: Card; onPress: () => void }) {
 }
 
 const s = StyleSheet.create({
-  card: { backgroundColor: C.white, borderRadius: 18, overflow: "hidden", marginBottom: 14, borderWidth: 1, borderColor: C.paper2 },
+  card: { backgroundColor: C.surface, borderRadius: 24, overflow: "hidden", marginBottom: 14, borderWidth: 1, borderColor: "rgba(255,255,255,0.06)" },
   thumb: { width: "100%", aspectRatio: 4 / 3 },
-  credit: { position: "absolute", right: 8, bottom: 8, fontSize: 11, color: C.paper, backgroundColor: "rgba(22,26,51,0.72)", paddingHorizontal: 6, paddingVertical: 3, borderRadius: 6, overflow: "hidden" },
-  quoteBox: { minHeight: 120, padding: 20, justifyContent: "center" },
-  quote: { fontSize: 24, lineHeight: 28, fontWeight: "800", color: C.ink, letterSpacing: -0.5 },
-  body: { padding: 14, gap: 4 },
-  title: { fontSize: 17, fontWeight: "700", color: C.ink },
-  meta: { fontSize: 13, color: C.inkSoft },
-  why: { fontSize: 12, color: C.cobalt },
+  credit: { position: "absolute", right: 10, bottom: 10, fontSize: 11, fontFamily: F.bodySemi, color: C.white, backgroundColor: "rgba(0,0,0,0.5)", paddingHorizontal: 7, paddingVertical: 3, borderRadius: 8, overflow: "hidden" },
+  quoteBox: { minHeight: 132, paddingHorizontal: 18, paddingVertical: 18, justifyContent: "flex-end" },
+  quote: { fontSize: 22, lineHeight: 27, fontFamily: F.display, letterSpacing: -0.6 },
+  body: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14, gap: 4 },
+  title: { fontSize: 16, fontFamily: F.bodyBold, color: C.ink },
+  meta: { fontSize: 13, fontFamily: F.body, color: C.ink3 },
+  why: { fontSize: 12, fontFamily: F.bodySemi, color: C.blueSoft },
 });

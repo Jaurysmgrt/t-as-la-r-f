@@ -1,3 +1,5 @@
+import { InstrumentSans_500Medium, InstrumentSans_600SemiBold, InstrumentSans_700Bold } from "@expo-google-fonts/instrument-sans";
+import { Unbounded_600SemiBold, Unbounded_700Bold, useFonts } from "@expo-google-fonts/unbounded";
 import Constants from "expo-constants";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef, useState } from "react";
@@ -5,13 +7,14 @@ import { ActivityIndicator, BackHandler, FlatList, Pressable, StyleSheet, Text, 
 import { api, type Card } from "./src/api";
 import { Detail } from "./src/Detail";
 import { RefCard } from "./src/RefCard";
-import { C } from "./src/theme";
+import { C, F } from "./src/theme";
 
 /**
  * T'as la ref ? — application mobile. On décrit un souvenir flou, l'appli retrouve la référence,
  * puis on copie la réplique ou on partage la fiche. Toute la recherche (y compris sémantique) est faite par le serveur.
  */
 export default function App() {
+  const [fontsReady] = useFonts({ Unbounded_600SemiBold, Unbounded_700Bold, InstrumentSans_500Medium, InstrumentSans_600SemiBold, InstrumentSans_700Bold });
   const [q, setQ] = useState("");
   const [results, setResults] = useState<Card[] | null>(null);
   const [home, setHome] = useState<Card[]>([]);
@@ -57,9 +60,11 @@ export default function App() {
   const open = (slug: string) => setStack((s) => [...s, slug]);
   const top = stack[stack.length - 1];
 
+  if (!fontsReady) return <View style={s.root} />;
+
   return (
     <View style={[s.root, { paddingTop: Constants.statusBarHeight }]}>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       {top ? (
         <Detail key={top} slug={top} onOpen={open} onBack={() => setStack((st) => st.slice(0, -1))} />
       ) : (
@@ -77,7 +82,7 @@ export default function App() {
                 value={q}
                 onChangeText={setQ}
                 placeholder="le chien dans le feu qui dit que ça va…"
-                placeholderTextColor={C.inkSoft}
+                placeholderTextColor="#6B7096"
                 style={s.input}
                 returnKeyType="search"
                 autoCorrect={false}
@@ -91,7 +96,7 @@ export default function App() {
                 >
                   <Text style={s.chipTxt}>Au hasard</Text>
                 </Pressable>
-                {loading ? <ActivityIndicator color={C.cobalt} /> : null}
+                {loading ? <ActivityIndicator color={C.blueSoft} /> : null}
               </View>
               {error ? <Text style={s.err}>{error}</Text> : null}
               {hint ? <Text style={s.hint}>{hint}</Text> : null}
@@ -105,15 +110,15 @@ export default function App() {
 }
 
 const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: C.paper },
+  root: { flex: 1, backgroundColor: C.bg },
   list: { padding: 18, paddingBottom: 40 },
-  brand: { fontSize: 34, fontWeight: "900", color: C.ink, letterSpacing: -1, marginTop: 8 },
-  lead: { fontSize: 16, color: C.inkSoft, marginTop: 4, marginBottom: 14 },
-  input: { backgroundColor: C.white, borderRadius: 18, paddingHorizontal: 18, paddingVertical: 16, fontSize: 18, color: C.ink, borderWidth: 2, borderColor: C.periwinkle },
-  row: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 12 },
-  chip: { backgroundColor: C.lemon, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999 },
-  chipTxt: { color: C.ink, fontWeight: "700" },
-  err: { color: "#B42318", marginTop: 12 },
-  hint: { color: C.cobalt, marginTop: 12 },
-  section: { fontSize: 14, fontWeight: "700", color: C.inkSoft, marginTop: 22, marginBottom: 10 },
+  brand: { fontSize: 26, fontFamily: F.displayBold, color: C.ink, letterSpacing: -1, marginTop: 10 },
+  lead: { fontSize: 16, fontFamily: F.body, color: C.ink2, marginTop: 6, marginBottom: 16 },
+  input: { backgroundColor: C.white, borderRadius: 999, paddingHorizontal: 22, paddingVertical: 17, fontSize: 17, fontFamily: F.body, color: C.dark },
+  row: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 14 },
+  chip: { backgroundColor: C.blue, paddingHorizontal: 18, paddingVertical: 11, borderRadius: 999 },
+  chipTxt: { color: C.white, fontFamily: F.bodySemi, fontSize: 15 },
+  err: { color: "#FF5C7A", fontFamily: F.body, marginTop: 12 },
+  hint: { color: C.blueSoft, fontFamily: F.body, marginTop: 12 },
+  section: { fontSize: 15, fontFamily: F.display, color: C.ink, marginTop: 26, marginBottom: 12, letterSpacing: -0.3 },
 });

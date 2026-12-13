@@ -1,30 +1,32 @@
 # Design system
 
-Concept : **le guichet des souvenirs flous.** On vient avec un souvenir approximatif, on repart avec la référence. Tout est calme sauf la saisie de l'accueil.
+Concept : **Nuit électrique.** Un fond nuit teinté de bleu, sur lequel les memes et les fiches ressortent en couleurs franches. Le bleu électrique sert à agir. Choisie le 13/12/2026 parmi trois pistes (canevas « T'as la ref ? — pistes de DA »), d'après le brief `docs/DA_REFERENCES.md`.
 
-## Couleurs (variables CSS dans `src/app/globals.css`)
+## Couleurs (variables CSS dans `src/app/globals.css`, `mobile/src/theme.ts`)
 
-| Rôle | Clair | Sombre |
-| --- | --- | --- |
-| `--paper` fond | #EEF0F7 papier givré | #10132A |
-| `--ink` texte | #161A33 encre bleue | #E7E9F6 |
-| `--periwinkle` surfaces d'accent | #A9B4F2 | #8F9CF0 |
-| `--cobalt` actions, focus, liens actifs | #2E3FD9 | #7B88FF |
-| `--lemon` touche rare : sélection, « sponsorisé », compteurs du studio | #E8F06A | idem |
-| `--tone-1…6` fonds de fiches sans média, désaturés | | |
+| Rôle | Valeur |
+| --- | --- |
+| `--paper` fond | #0C0E22 nuit |
+| `--paper-2` surfaces en retrait | #14173A |
+| `--card` fiches, panneaux | #181C45 |
+| `--ink` texte | #F4F5FF |
+| `--ink-2` / `--ink-3` texte secondaire / discret | #B9BEE6 / #8F95C4 |
+| `--cobalt` actions, état actif | #3D4BFF bleu électrique |
+| `--cobalt-ink` liens sur fond nuit | #9AA3FF |
+| `--lemon` rare : sélection, sponsorisé, compteurs | #FFC93C |
+| `--tone-1…6` fiches sans média | bleu #3D4BFF, rose #FF4D8D, jaune #FFC93C, menthe #2EE6C5, violet #7A5CFF, orange #FF7A3D, chacun avec sa couleur de texte (`--tone-n-ink`) pour rester lisible |
 
-Règles : le cobalt ne sert jamais à décorer ; le citron apparaît au plus une fois par écran ; pas de dégradé hors du guichet de l'accueil.
+Règles : un seul thème, sombre. Le bleu électrique ne décore pas, il signale ce qu'on peut faire. Les couleurs franches sont réservées aux médias et aux fiches. Pas de dégradé décoratif, pas de contour épais, pas d'ombre décalée.
 
 ## Typographie
 
-- **Bricolage Grotesque Variable** (OFL) : titres, saisie de recherche, répliques sur les fiches. Largeur réduite (`font-stretch: 92%`) et approche serrée pour les grands corps.
-- **Geist Sans** (OFL) : texte courant, interface.
-- Échelle ~1,25, tailles fluides `clamp()` pour `--t-xl` à `--t-3xl`. Lignes de texte ≤ 70 caractères.
-- Pas de capitales, pas d'étiquettes au-dessus des titres, pas de mot isolé mis en couleur.
+- **Unbounded** (OFL) : titres, marque, répliques sur les fiches. Large et ronde, en graisse 600–700, approche légèrement négative.
+- **Instrument Sans** (OFL) : texte courant, interface.
+- Échelle mesurée (Unbounded est large) : `--t-3xl` plafonne à 3,6 rem. `text-wrap: balance` sur les titres.
 
 ## Formes et profondeur
 
-Rayons hiérarchisés : puces 999 px, champs 8 px, fiches 14 px, panneaux 28 px. Ombres bleutées uniquement au survol et pour les éléments flottants. Verre dépoli (`backdrop-filter`) réservé à l'en-tête collant, aux suggestions et à la barre d'onglets mobile. Grain SVG fin sur le guichet.
+Rayons doux : puces 999 px, champs 12 px, fiches 22 px, panneaux 30 px. Ombres profondes uniquement au survol et pour les éléments flottants. Verre dépoli (`backdrop-filter`) réservé à l'en-tête collant, aux suggestions et à la barre d'onglets mobile. Barre de recherche blanche, seule surface claire de l'écran.
 
 ## Composants
 

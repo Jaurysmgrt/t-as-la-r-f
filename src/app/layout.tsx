@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { GeistSans } from "geist/font/sans";
-import "@fontsource-variable/bricolage-grotesque/index.css";
+import "@fontsource-variable/unbounded/index.css";
+import "@fontsource-variable/instrument-sans/index.css";
 import "./globals.css";
 import { Toaster } from "@/components/client/Toaster";
 
@@ -16,10 +16,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#eef0f7" },
-    { media: "(prefers-color-scheme: dark)", color: "#10132a" },
-  ],
+  themeColor: "#0c0e22",
+  colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -27,7 +25,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={GeistSans.variable}>
+    <html lang="fr">
       <body>
         <a href="#contenu" className="skip-link">
           Aller au contenu

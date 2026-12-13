@@ -3,9 +3,12 @@
   "version": "1.0.0",
   "main": "index.ts",
   "dependencies": {
+    "@expo-google-fonts/instrument-sans": "^0.4.2",
+    "@expo-google-fonts/unbounded": "^0.4.1",
     "expo": "~58.1.3",
     "expo-clipboard": "~58.0.4",
     "expo-constants": "~58.0.16",
+    "expo-font": "~58.0.12",
     "expo-status-bar": "~58.0.6",
     "react": "19.3.0",
     "react-native": "0.88.2"

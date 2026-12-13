@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "fr.taslaref.app"
@@ -26,6 +26,7 @@
     "scheme": "taslaref",
     "extra": {
       "apiUrl": "https://tas-la-ref.vercel.app"
-    }
+    },
+    "backgroundColor": "#0C0E22"
   }
 }
