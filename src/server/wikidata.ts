@@ -332,11 +332,11 @@ export async function runWikidataImport(opts: { limit?: number; categories?: boo
     const pageUrl = summary?.content_urls?.desktop?.page ?? null;
     const [row] = await sql<{ id: string }[]>`
       INSERT INTO refs (slug, title, description, context, media_type, language, era_start, era_end, origin_label, origin_platform, origin_status,
-        moderation_status, rights_status, published_at, wikidata_id, external_url, embed_url, thumb_url, preview_url, embed_provider, attribution)
+        moderation_status, rights_status, published_at, wikidata_id, external_url, embed_url, thumb_url, preview_url, embed_provider, attribution, fun)
       VALUES (${slug}, ${title}, ${desc}, ${summary?.extract ? `Résumé tiré de Wikipédia (${fr?.extract ? "fr" : "en"}), licence CC BY-SA 4.0.` : null},
         ${e?.mediaType ?? "image"}, 'multi', ${m.year}, ${m.year}, ${m.sitelinks > 1 ? "Recensé sur Wikidata" : "Article Wikipédia"}, ${e?.provider === "youtube" ? "YouTube" : null}, 'estimated',
         'published', 'link_only', now() - (random() * interval '60 days'), ${m.id},
-        ${e?.externalUrl ?? null}, ${e?.embedUrl ?? null}, ${e?.thumbUrl ?? null}, ${e?.previewUrl ?? null}, ${e?.provider ?? null}, ${e?.attribution ?? null})
+        ${e?.externalUrl ?? null}, ${e?.embedUrl ?? null}, ${e?.thumbUrl ?? null}, ${e?.previewUrl ?? null}, ${e?.provider ?? null}, ${e?.attribution ?? null}, ${m.sitelinks > 1 && e ? 1 : 0})
       ON CONFLICT DO NOTHING RETURNING id`;
     if (!row) return;
     created++;

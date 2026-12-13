@@ -11,15 +11,18 @@ const cards = (where: string, order: string, params: unknown[] = [], limit = 24,
     params as never[],
   ) as unknown as Promise<CardRef[]>;
 
-export const latestRefs = (limit = 12, offset = 0) => cards("", "r.published_at DESC NULLS LAST", [], limit, offset);
-export const popularRefs = (limit = 12, offset = 0) => cards("", "r.views + r.shares * 3 DESC, r.published_at DESC", [], limit, offset);
-export const classicRefs = (limit = 12) => cards("r.era_start IS NOT NULL AND r.era_start < 2012", "r.views DESC, r.era_start", [], limit);
+export const latestRefs = (limit = 12, offset = 0) => cards("r.fun >= 1", "r.published_at DESC NULLS LAST", [], limit, offset);
+export const popularRefs = (limit = 12, offset = 0) => cards("r.fun >= 1", "r.views + r.shares * 3 DESC, r.fun DESC, r.published_at DESC", [], limit, offset);
+export const classicRefs = (limit = 12) => cards("r.fun >= 1 AND r.era_start IS NOT NULL AND r.era_start < 2012", "r.fun DESC, r.views DESC, r.era_start", [], limit);
 export const stickerRefs = (limit = 48, offset = 0) => cards("r.is_sticker", "r.views DESC, r.title", [], limit, offset);
-export const randomRefs = (limit = 8) => cards("", "random()", [], limit);
+export const randomRefs = (limit = 8) => cards("r.fun >= 2", "random()", [], limit);
+const HAS_MEDIA = "(r.embed_url IS NOT NULL OR r.thumb_url IS NOT NULL OR r.primary_media_id IS NOT NULL)";
+/** Les réfs les plus marrantes, renouvelées chaque jour, celles avec image ou vidéo d'abord. */
+export const funnyRefs = (limit = 12) => cards("r.fun >= 2", `r.fun DESC, ${HAS_MEDIA} DESC, md5(r.id::text || current_date::text)`, [], limit);
 export const refsByCategory = (slug: string, limit = 48, offset = 0) =>
   cards(
     "EXISTS (SELECT 1 FROM ref_categories rc JOIN categories c ON c.id = rc.category_id WHERE rc.ref_id = r.id AND c.slug = $1)",
-    "r.views DESC, r.published_at DESC",
+    "r.fun DESC, r.views DESC, r.published_at DESC",
     [slug],
     limit,
     offset,
@@ -29,13 +32,13 @@ export const refsByDecade = (decade: number, limit = 60) =>
 export const refsByIds = (ids: string[]) => (ids.length ? cards("r.id = ANY($1::uuid[])", "array_position($1::uuid[], r.id)", [ids], ids.length) : Promise.resolve([]));
 
 export async function randomSlug(): Promise<string | null> {
-  const [r] = await db()<{ slug: string }[]>`SELECT slug FROM refs WHERE moderation_status = 'published' ORDER BY random() LIMIT 1`;
+  const [r] = await db()<{ slug: string }[]>`SELECT slug FROM refs WHERE moderation_status = 'published' AND fun >= 2 ORDER BY random() LIMIT 1`;
   return r?.slug ?? null;
 }
 
 /** Référence du jour : déterministe sur la journée, sans tirage manipulable. */
 export async function refOfTheDay(): Promise<CardRef | null> {
-  const rows = await cards("", "md5(r.id::text || current_date::text)", [], 1);
+  const rows = await cards("r.fun >= 2", `${HAS_MEDIA} DESC, md5(r.id::text || current_date::text)`, [], 1);
   return rows[0] ?? null;
 }
 

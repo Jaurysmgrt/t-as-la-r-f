@@ -181,6 +181,7 @@ export async function search(raw: string, filters: SearchFilters = {}, page = 1,
           + 1.6 * b.vsim
           + CASE WHEN ${$hint}::text IS NOT NULL AND b.media_type = ${$hint}::text THEN 0.35 ELSE 0 END
           + 0.12 * ln(1 + b.views + b.shares * 3)
+          + 0.4 * (b.fun - 1)
         ) AS score
       FROM base b
     )

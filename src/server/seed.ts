@@ -4,13 +4,20 @@ import { db } from "./db";
 import { reindexRef } from "./catalog/indexing";
 import { hashPassword } from "./password";
 import { AUTOMATIONS, CATEGORIES, EDITORIAL_COLLECTIONS, REFS, RELATIONS, SOURCES } from "../../db/seed/catalog";
+import type { SeedRef } from "../../db/seed/catalog";
 import { MORE_REFS } from "../../db/seed/catalog-more";
 import { RECENT_REFS } from "../../db/seed/catalog-2020s";
 import { CLASSIC_REFS } from "../../db/seed/catalog-classics";
 import { SOCIAL_LINKS, VIDEO_LINKS } from "../../db/seed/links";
 import { FR_REFS } from "../../db/seed/catalog-fr";
+import { FUNNY_REFS } from "../../db/seed/catalog-funny";
 
-const ALL_REFS = [...REFS, ...MORE_REFS, ...RECENT_REFS, ...CLASSIC_REFS, ...FR_REFS];
+const FUNNY_CATS = new Set(["reactions", "animaux", "videos-virales", "bd-dessins"]);
+function funOf(r: SeedRef): number {
+  return r.fun ?? (r.sticker || r.categories.some((c) => FUNNY_CATS.has(c)) ? 2 : 1);
+}
+
+const ALL_REFS = [...REFS, ...MORE_REFS, ...RECENT_REFS, ...CLASSIC_REFS, ...FR_REFS, ...FUNNY_REFS];
 
 export async function runSeed(): Promise<{ refs: number; created: number }> {
   const sql = db();
@@ -24,11 +31,11 @@ export async function runSeed(): Promise<{ refs: number; created: number }> {
   for (const r of ALL_REFS) {
     const [row] = await sql<{ id: string; inserted: boolean }[]>`
       INSERT INTO refs (slug, title, description, context, media_type, language, origin_country, era_start, era_end,
-        origin_label, origin_platform, origin_status, moderation_status, is_sticker, rights_status, published_at)
+        origin_label, origin_platform, origin_status, moderation_status, is_sticker, rights_status, published_at, fun)
       VALUES (${r.slug}, ${r.title}, ${r.description}, ${r.context ?? null}, ${r.media_type}, ${r.language}, ${r.country ?? null},
         ${r.era[0]}, ${r.era[1] ?? r.era[0]}, ${r.origin}, ${r.platform ?? null}, ${r.status}, 'published', ${!!r.sticker}, 'link_only',
-        now() - (random() * interval '40 days'))
-      ON CONFLICT (slug) DO UPDATE SET title = EXCLUDED.title, description = EXCLUDED.description, context = EXCLUDED.context
+        now() - (random() * interval '40 days'), ${funOf(r)})
+      ON CONFLICT (slug) DO UPDATE SET title = EXCLUDED.title, description = EXCLUDED.description, context = EXCLUDED.context, fun = EXCLUDED.fun
       RETURNING id, (xmax = 0) AS inserted`;
     if (row.inserted) created++;
     const vid = VIDEO_LINKS[r.slug];

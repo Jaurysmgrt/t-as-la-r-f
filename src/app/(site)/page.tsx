@@ -11,6 +11,7 @@ import {
   decadesWithCounts,
   editorialCollections,
   editorialSlots,
+  funnyRefs,
   latestRefs,
   refOfTheDay,
   refsByIds,
@@ -34,7 +35,7 @@ const MEMORIES = [
 export default async function Home() {
   const user = await currentUser();
   const visitor = await currentVisitor();
-  const [latest, today, decades, collections, categories, trends, searches, heroSlots, ad] = await Promise.all([
+  const [latest, today, decades, collections, categories, trends, searches, heroSlots, ad, funny] = await Promise.all([
     latestRefs(12),
     refOfTheDay(),
     decadesWithCounts(),
@@ -44,6 +45,7 @@ export default async function Home() {
     topSearches(7, 3, 8),
     editorialSlots("home_picks"),
     pickAd("home_editorial", { visitor }),
+    funnyRefs(12),
   ]);
   const picks = await refsByIds(heroSlots.map((s) => s.ref_id).filter((x): x is string => !!x));
 
@@ -75,6 +77,20 @@ export default async function Home() {
           ))}
         </div>
       </section>
+
+      {funny.length > 0 && (
+        <section className="section" aria-labelledby="t-fun">
+          <div className="section-head">
+            <h2 id="t-fun">De quoi rire aujourd'hui</h2>
+            <Link href="/hasard">Une au hasard</Link>
+          </div>
+          <div className="grid-cards">
+            {funny.map((r) => (
+              <RefCard key={r.id} r={r} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {(trends.length > 0 || searches.length > 0) && (
         <section className="section" aria-labelledby="t-trends">

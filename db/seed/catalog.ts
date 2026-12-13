@@ -4,6 +4,8 @@
  * les autres « estimated ». Les médias s'ajoutent ensuite depuis le studio, avec leurs droits.
  */
 export interface SeedRef {
+  /** 0 encyclopédique, 1 normal, 2 drôle, 3 pépite (par défaut : 2 pour réactions, stickers, animaux, viral, dessins ; sinon 1) */
+  fun?: 0 | 1 | 2 | 3;
   slug: string;
   title: string;
   description: string;
