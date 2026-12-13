@@ -26,11 +26,13 @@ export interface WdMeme {
   enTitle: string | null;
   sitelinks: number;
   aliases: string[];
+  /** Personne, entreprise, site, espèce… : pas un mème en soi. */
+  excluded?: boolean;
 }
 
 /** Sujets écartés de la publication automatique (haine, violences, sexualité, drames réels). */
 const BLOCK =
-  /\b(nazi|hitler|holocaust|shoah|antis[eé]mit|racis|n[i1]gg|kkk|klan|terror|jihad|isis|massacre|shooting|fusillade|tuerie|murder|meurtre|suicide|self-harm|porn|sexual|sexuel|rape|viol |p[eé]do|swastika|croix gamm|white supremac|supr[eé]mac|happy merchant|alt-right|incel|genocid|g[eé]nocid|lynch|slur|hate symbol|symbole de haine|beheading|d[eé]capit|killed|tu[eé] par|police brutality|violences polici|assassin|war crime|crime de guerre|abuse|maltrait|torture|overdose|animal cruelty)/i;
+  /\b(nazi|hitler|holocaust|shoah|antis[eé]mit|racis|n[i1]gg|kkk|klan|terror|jihad|isis|massacre|shooting|fusillade|tuerie|murder|meurtre|suicide|self-harm|porn|sexual|sexuel|rape|viol |p[eé]do|swastika|croix gamm|white supremac|supr[eé]mac|happy merchant|alt-right|incel|genocid|g[eé]nocid|lynch|slur|hate symbol|symbole de haine|beheading|d[eé]capit|killed|tu[eé] par|police brutality|violences polici|assassin|war crime|crime de guerre|abuse|maltrait|torture|overdose|animal cruelty|scandal|extramarital|affaire de|data breach|fuite de donn|leak|controvers|harass|harc[eè]lement|doxx|fraud|escroqu|lawsuit|conspiracy theor|th[eé]orie du complot|far-right|extr[eê]me droite|neo-?nazi|white nationalis)/i;
 
 export function isBlocked(...texts: (string | null | undefined)[]): boolean {
   return texts.some((t) => !!t && BLOCK.test(t));
@@ -102,6 +104,9 @@ WHERE {
 }
 
 type WikiLang = "fr" | "en";
+
+/** Natures Wikidata (P31) qui ne sont pas des memes : personnes, entreprises, organisations, sites, espèces, fossiles, partis. */
+const NOT_MEME = new Set(["Q5", "Q4830453", "Q783794", "Q43229", "Q35127", "Q16521", "Q7278", "Q891723", "Q6881511", "Q1371849", "Q7397", "Q18127"]);
 
 /** Catégories Wikipédia moissonnées (profondeur = sous-catégories parcourues). */
 export const WIKI_CATEGORIES: { lang: WikiLang; title: string; depth: number }[] = [
@@ -175,6 +180,8 @@ export async function fetchCategoryMemes(log: (m: string) => void = () => {}): P
       const m = byId.get(id);
       if (!m) continue;
       const val = (p: string) => e.claims?.[p]?.[0]?.mainsnak?.datavalue?.value;
+      const kinds = (e.claims?.P31 ?? []).map((c) => (c.mainsnak?.datavalue?.value as { id?: string } | undefined)?.id).filter(Boolean) as string[];
+      if (kinds.some((k) => NOT_MEME.has(k))) m.excluded = true;
       const yt = val("P1651"); if (typeof yt === "string") m.youtube = yt;
       const img = val("P18"); if (typeof img === "string") m.image = img;
       const t = val("P571") as { time?: string } | undefined;
@@ -268,7 +275,13 @@ export async function runWikidataImport(opts: { limit?: number; categories?: boo
 
   await pool(memes, 6, async (m) => {
     const labels = [m.labelFr, m.labelEn, ...m.aliases].filter(Boolean) as string[];
-    if (isBlocked(...labels, m.descFr, m.descEn)) { blocked++; return; }
+    if (m.excluded || isBlocked(...labels, m.descFr, m.descEn)) {
+      // Retire une fiche importée automatiquement qui ne passe plus les filtres (jamais une fiche écrite à la main)
+      await sql`UPDATE refs SET moderation_status = 'archived' WHERE wikidata_id = ${m.id}
+        AND origin_label IN ('Recensé sur Wikidata', 'Article Wikipédia') AND moderation_status = 'published'`;
+      blocked++;
+      return;
+    }
     const existing = byWd.get(m.id) ?? labels.map((l) => byKey.get(key(l))).find(Boolean);
 
     if (existing) {
@@ -291,7 +304,12 @@ export async function runWikidataImport(opts: { limit?: number; categories?: boo
     const summary = fr?.extract ? fr : en;
     const desc = summary?.extract ? shortExtract(summary.extract) : (m.descFr ?? m.descEn ?? "");
     if (desc.length < 40) { thin++; return; }
-    if (isBlocked(desc)) { blocked++; return; }
+    if (isBlocked(desc)) {
+      await sql`UPDATE refs SET moderation_status = 'archived' WHERE wikidata_id = ${m.id}
+        AND origin_label IN ('Recensé sur Wikidata', 'Article Wikipédia') AND moderation_status = 'published'`;
+      blocked++;
+      return;
+    }
     const title = (m.labelFr ?? m.labelEn)!.slice(0, 140);
     const e = await bestMedia(m, summary);
     let slug = slugify(title);
