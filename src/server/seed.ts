@@ -5,8 +5,9 @@ import { reindexRef } from "./catalog/indexing";
 import { hashPassword } from "./password";
 import { AUTOMATIONS, CATEGORIES, EDITORIAL_COLLECTIONS, REFS, RELATIONS, SOURCES } from "../../db/seed/catalog";
 import { MORE_REFS } from "../../db/seed/catalog-more";
+import { RECENT_REFS } from "../../db/seed/catalog-2020s";
 
-const ALL_REFS = [...REFS, ...MORE_REFS];
+const ALL_REFS = [...REFS, ...MORE_REFS, ...RECENT_REFS];
 
 export async function runSeed(): Promise<{ refs: number; created: number }> {
   const sql = db();
