@@ -16,7 +16,8 @@
     "reindex": "tsx --env-file=.env.local scripts/reindex.ts",
     "check": "tsc --noEmit && eslint src && vitest run",
     "ai:index": "tsx --env-file=.env.local scripts/ai-index.ts",
-    "ai:setup": "node scripts/ai-setup.mjs"
+    "ai:setup": "node scripts/ai-setup.mjs",
+    "vercel-build": "bash scripts/vercel-build.sh"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^5.3.1",
