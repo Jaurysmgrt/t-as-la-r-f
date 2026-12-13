@@ -30,7 +30,7 @@ export interface WdMeme {
 
 /** Sujets écartés de la publication automatique (haine, violences, sexualité, drames réels). */
 const BLOCK =
-  /\b(nazi|hitler|holocaust|shoah|antis[eé]mit|racis|n[i1]gg|kkk|klan|terror|jihad|isis|massacre|shooting|fusillade|tuerie|murder|meurtre|suicide|self-harm|porn|sexual|sexuel|rape|viol |p[eé]do|swastika|croix gamm|white supremac|supr[eé]mac|happy merchant|alt-right|incel|genocid|g[eé]nocid|lynch|slur|hate symbol|symbole de haine)/i;
+  /\b(nazi|hitler|holocaust|shoah|antis[eé]mit|racis|n[i1]gg|kkk|klan|terror|jihad|isis|massacre|shooting|fusillade|tuerie|murder|meurtre|suicide|self-harm|porn|sexual|sexuel|rape|viol |p[eé]do|swastika|croix gamm|white supremac|supr[eé]mac|happy merchant|alt-right|incel|genocid|g[eé]nocid|lynch|slur|hate symbol|symbole de haine|beheading|d[eé]capit|killed|tu[eé] par|police brutality|violences polici|assassin|war crime|crime de guerre|abuse|maltrait|torture|overdose|animal cruelty)/i;
 
 export function isBlocked(...texts: (string | null | undefined)[]): boolean {
   return texts.some((t) => !!t && BLOCK.test(t));
@@ -101,6 +101,93 @@ WHERE {
     .filter((m) => m.id && (m.labelFr || m.labelEn) && !/^Q\d+$/.test(m.labelFr ?? m.labelEn ?? ""));
 }
 
+type WikiLang = "fr" | "en";
+
+/** Catégories Wikipédia moissonnées (profondeur = sous-catégories parcourues). */
+export const WIKI_CATEGORIES: { lang: WikiLang; title: string; depth: number }[] = [
+  { lang: "en", title: "Category:Internet memes", depth: 2 },
+  { lang: "en", title: "Category:Viral videos", depth: 1 },
+  { lang: "en", title: "Category:Internet slang", depth: 0 },
+  { lang: "fr", title: "Catégorie:Mème Internet", depth: 2 },
+  { lang: "fr", title: "Catégorie:Phénomène Internet", depth: 1 },
+  { lang: "fr", title: "Catégorie:Vidéo virale", depth: 1 },
+];
+
+async function wikiApi<T>(lang: WikiLang, params: Record<string, string>): Promise<T | null> {
+  const qs = new URLSearchParams({ format: "json", formatversion: "2", ...params });
+  return getJson<T>(`https://${lang}.wikipedia.org/w/api.php?${qs}`);
+}
+
+async function categoryPages(lang: WikiLang, root: string, depth: number, max = 3000): Promise<string[]> {
+  const pages = new Set<string>();
+  const seenCats = new Set<string>();
+  let level = [root];
+  for (let d = 0; d <= depth && level.length; d++) {
+    const next: string[] = [];
+    for (const cat of level) {
+      if (seenCats.has(cat)) continue;
+      seenCats.add(cat);
+      let cont: string | undefined;
+      do {
+        type R = { query?: { categorymembers?: { ns: number; title: string }[] }; continue?: { cmcontinue: string } };
+        const r: R | null = await wikiApi<R>(lang, { action: "query", list: "categorymembers", cmtitle: cat, cmtype: "page|subcat", cmlimit: "500", ...(cont ? { cmcontinue: cont } : {}) });
+        for (const m of r?.query?.categorymembers ?? []) {
+          if (m.ns === 14) next.push(m.title);
+          else if (m.ns === 0 && !/^(List(e|s)? (of|de|des)|Liste)\b/i.test(m.title)) pages.add(m.title);
+        }
+        cont = r?.continue?.cmcontinue;
+      } while (cont && pages.size < max);
+      if (pages.size >= max) break;
+    }
+    level = next;
+  }
+  return [...pages];
+}
+
+/** Articles des catégories, ramenés à des éléments Wikidata (vidéo, image, année via les déclarations). */
+export async function fetchCategoryMemes(log: (m: string) => void = () => {}): Promise<WdMeme[]> {
+  const byId = new Map<string, WdMeme>();
+  for (const c of WIKI_CATEGORIES) {
+    const titles = await categoryPages(c.lang, c.title, c.depth);
+    log(`Wikipédia ${c.lang} « ${c.title} » : ${titles.length} articles.`);
+    for (let i = 0; i < titles.length; i += 50) {
+      type P = { title: string; pageprops?: { wikibase_item?: string } };
+      const r = await wikiApi<{ query?: { pages?: P[] } }>(c.lang, { action: "query", prop: "pageprops", ppprop: "wikibase_item", titles: titles.slice(i, i + 50).join("|") });
+      for (const p of r?.query?.pages ?? []) {
+        const id = p.pageprops?.wikibase_item;
+        if (!id) continue;
+        const label = p.title.replace(/\s*\((meme|mème|internet meme|mème internet|video|vidéo|song|chanson)\)$/i, "");
+        const m = byId.get(id) ?? { id, labelFr: null, labelEn: null, descFr: null, descEn: null, year: null, image: null, youtube: null, frTitle: null, enTitle: null, sitelinks: 1, aliases: [] };
+        if (c.lang === "fr") { m.frTitle = p.title; m.labelFr = label; } else { m.enTitle = p.title; m.labelEn = label; }
+        byId.set(id, m);
+      }
+    }
+  }
+  // Déclarations Wikidata utiles : vidéo YouTube, image, date, libellés et liens manquants
+  const ids = [...byId.keys()];
+  for (let i = 0; i < ids.length; i += 50) {
+    type C = { mainsnak?: { datavalue?: { value: unknown } } }[];
+    type E = { claims?: Record<string, C>; labels?: Record<string, { value: string }>; sitelinks?: Record<string, { title: string }> };
+    const r = await getJson<{ entities?: Record<string, E> }>(
+      `https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=claims|labels|sitelinks&languages=fr|en&sitefilter=frwiki|enwiki&ids=${ids.slice(i, i + 50).join("|")}`,
+    );
+    for (const [id, e] of Object.entries(r?.entities ?? {})) {
+      const m = byId.get(id);
+      if (!m) continue;
+      const val = (p: string) => e.claims?.[p]?.[0]?.mainsnak?.datavalue?.value;
+      const yt = val("P1651"); if (typeof yt === "string") m.youtube = yt;
+      const img = val("P18"); if (typeof img === "string") m.image = img;
+      const t = val("P571") as { time?: string } | undefined;
+      const y = t?.time ? Number(t.time.slice(1, 5)) : NaN; if (y > 1800 && y < 2100) m.year = y;
+      m.labelFr ??= e.labels?.fr?.value ?? null;
+      m.labelEn ??= e.labels?.en?.value ?? null;
+      m.frTitle ??= e.sitelinks?.frwiki?.title ?? null;
+      m.enTitle ??= e.sitelinks?.enwiki?.title ?? null;
+    }
+  }
+  return [...byId.values()];
+}
+
 interface Summary { extract?: string; type?: string; thumbnail?: { source: string }; originalimage?: { source: string }; content_urls?: { desktop?: { page?: string } } }
 
 export async function wikiSummary(lang: "fr" | "en", title: string): Promise<Summary | null> {
@@ -148,11 +235,15 @@ async function pool<T>(items: T[], size: number, fn: (t: T) => Promise<void>) {
   }));
 }
 
-export async function runWikidataImport(opts: { limit?: number; log?: (m: string) => void } = {}) {
+export async function runWikidataImport(opts: { limit?: number; categories?: boolean; log?: (m: string) => void } = {}) {
   const log = opts.log ?? console.log;
   const sql = db();
-  const memes = await fetchWikidataMemes(opts.limit ?? 5000);
-  log(`Wikidata : ${memes.length} memes recensés.`);
+  const wd = await fetchWikidataMemes(opts.limit ?? 5000).catch((e) => { log(`Wikidata indisponible : ${(e as Error).message}`); return [] as WdMeme[]; });
+  log(`Wikidata : ${wd.length} memes recensés.`);
+  const cats = opts.categories === false ? [] : await fetchCategoryMemes(log).catch((e) => { log(`Catégories Wikipédia indisponibles : ${(e as Error).message}`); return [] as WdMeme[]; });
+  const seenIds = new Set(wd.map((m) => m.id));
+  const memes = [...wd, ...cats.filter((m) => !seenIds.has(m.id))];
+  log(`Total à traiter : ${memes.length} éléments (dont ${memes.length - wd.length} venus des catégories Wikipédia).`);
 
   // Index des fiches existantes par titre, slug, alias et identifiant Wikidata
   const refs = await sql<{ id: string; slug: string; title: string; wikidata_id: string | null; has_media: boolean }[]>`
@@ -210,7 +301,7 @@ export async function runWikidataImport(opts: { limit?: number; log?: (m: string
       INSERT INTO refs (slug, title, description, context, media_type, language, era_start, era_end, origin_label, origin_platform, origin_status,
         moderation_status, rights_status, published_at, wikidata_id, external_url, embed_url, thumb_url, preview_url, embed_provider, attribution)
       VALUES (${slug}, ${title}, ${desc}, ${summary?.extract ? `Résumé tiré de Wikipédia (${fr?.extract ? "fr" : "en"}), licence CC BY-SA 4.0.` : null},
-        ${e?.mediaType ?? "image"}, 'multi', ${m.year}, ${m.year}, ${"Recensé sur Wikidata"}, ${e?.provider === "youtube" ? "YouTube" : null}, 'estimated',
+        ${e?.mediaType ?? "image"}, 'multi', ${m.year}, ${m.year}, ${m.sitelinks > 1 ? "Recensé sur Wikidata" : "Article Wikipédia"}, ${e?.provider === "youtube" ? "YouTube" : null}, 'estimated',
         'published', 'link_only', now() - (random() * interval '60 days'), ${m.id},
         ${e?.externalUrl ?? null}, ${e?.embedUrl ?? null}, ${e?.thumbUrl ?? null}, ${e?.previewUrl ?? null}, ${e?.provider ?? null}, ${e?.attribution ?? null})
       ON CONFLICT DO NOTHING RETURNING id`;

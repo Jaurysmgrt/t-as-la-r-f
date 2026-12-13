@@ -8,8 +8,9 @@ import { MORE_REFS } from "../../db/seed/catalog-more";
 import { RECENT_REFS } from "../../db/seed/catalog-2020s";
 import { CLASSIC_REFS } from "../../db/seed/catalog-classics";
 import { VIDEO_LINKS } from "../../db/seed/links";
+import { FR_REFS } from "../../db/seed/catalog-fr";
 
-const ALL_REFS = [...REFS, ...MORE_REFS, ...RECENT_REFS, ...CLASSIC_REFS];
+const ALL_REFS = [...REFS, ...MORE_REFS, ...RECENT_REFS, ...CLASSIC_REFS, ...FR_REFS];
 
 export async function runSeed(): Promise<{ refs: number; created: number }> {
   const sql = db();
