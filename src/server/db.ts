@@ -11,7 +11,8 @@ export function db(): Sql {
     globalForDb.__tlrSql = postgres(env().DATABASE_URL, {
       max: Number(process.env.DB_POOL_MAX ?? 10),
       idle_timeout: 20,
-      prepare: !process.env.DATABASE_URL?.includes("pooler"), // pgbouncer en mode transaction
+      // Le pooler en mode transaction (port 6543) ne gère pas les requêtes préparées ; le mode session (5432) oui
+      prepare: !/:6543\//.test(process.env.DATABASE_URL ?? ""),
       onnotice: () => {},
     });
   }
