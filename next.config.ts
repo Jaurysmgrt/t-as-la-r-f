@@ -28,7 +28,10 @@ const securityHeaders = [
   ...(isDev ? [] : [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" }]),
 ];
 
-const AI_FILES = ["./node_modules/onnxruntime-node/bin/napi-v6/linux/x64/*"];
+const AI_FILES = [
+  "./node_modules/onnxruntime-node/bin/napi-v6/linux/x64/onnxruntime_binding.node",
+  "./node_modules/onnxruntime-node/bin/napi-v6/linux/x64/libonnxruntime.so.1",
+];
 const MEDIA_FILES = [
   "./node_modules/tesseract.js-core/index.js",
   "./node_modules/tesseract.js-core/package.json",

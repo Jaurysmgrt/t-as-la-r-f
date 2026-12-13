@@ -58,7 +58,7 @@
   },
   "allowScripts": {
     "ffmpeg-static": true,
-    "onnxruntime-node": true,
+    "onnxruntime-node": false,
     "esbuild": true,
     "protobufjs": true,
     "tesseract.js": false
