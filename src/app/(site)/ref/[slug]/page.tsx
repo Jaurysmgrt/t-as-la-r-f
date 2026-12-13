@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { RefActions } from "@/components/client/RefActions";
 import { RefCard } from "@/components/RefCard";
+import { MediaStage } from "@/components/client/MediaStage";
 import { currentUser } from "@/server/auth";
 import { eraLabel, getRefBySlug, LANG_LABELS, MEDIA_LABELS, RELATION_LABELS, eraTone } from "@/server/catalog/queries";
 import { db } from "@/server/db";
@@ -107,23 +108,14 @@ export default async function RefPage({ params }: { params: Params }) {
           ) : hasMedia ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={mediaUrl(ref.primary_media_id!, ref.media_kind === "gif" ? "original" : "original")} alt={`${ref.title} : ${ref.description}`} width={ref.width ?? undefined} height={ref.height ?? undefined} />
-          ) : ref.embed_url ? (
-            <iframe src={ref.embed_url} title={ref.title} style={{ width: "100%", aspectRatio: ref.embed_provider === "tiktok" ? "9 / 16" : ref.embed_provider === "giphy" || ref.embed_provider === "tenor" ? "1 / 1" : "16 / 9", maxHeight: "78vh", border: 0 }} allow="encrypted-media; picture-in-picture" allowFullScreen loading="lazy" referrerPolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-popups allow-presentation" />
-          ) : ref.preview_url || ref.thumb_url ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={ref.preview_url ?? ref.thumb_url ?? ""} alt={`${ref.title} : ${ref.description}`} referrerPolicy="no-referrer" />
+          ) : ref.embed_url || ref.thumb_url || ref.preview_url ? (
+            <MediaStage title={ref.title} embedUrl={ref.embed_url} thumbUrl={ref.thumb_url} previewUrl={ref.preview_url} provider={ref.embed_provider} credit={ref.attribution} />
           ) : (
             <div className={`fiche-quote`} style={{ background: `var(--tone-${eraTone(ref.era_start)})` }}>
               {quotes[0] ? <q>{quotes[0]}</q> : <span>{ref.title}</span>}
             </div>
           )}
         </div>
-          {!hasMedia && (ref.embed_url || ref.thumb_url) && (
-            <p className="small faint" style={{ marginTop: 10 }}>
-              Média affiché depuis la plateforme d&apos;origine{ref.attribution ? ` (${ref.attribution})` : ""}, sans copie sur nos serveurs.
-              {ref.external_url && <> <a href={ref.external_url} target="_blank" rel="noopener noreferrer">Voir l&apos;original</a>.</>}
-            </p>
-          )}
           {!hasMedia && !ref.embed_url && !ref.thumb_url && (
             <p className="small faint" style={{ marginTop: 10 }}>
               Pas encore de média hébergé pour cette référence. Tu as une image ou un extrait dont tu détiens les droits ?{" "}

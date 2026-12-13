@@ -5,6 +5,8 @@ set -euo pipefail
 if [ "${SEED_ON_BUILD:-}" = "1" ]; then
   echo "▸ Catalogue de départ"
   npx tsx scripts/seed.ts
+  echo "▸ Wikidata et Wikipédia : médias et nouvelles références"
+  npx tsx scripts/wikidata-import.ts || echo "Import Wikidata reporté (source indisponible)."
   echo "▸ Recherche par sens (modèle local)"
   npx tsx scripts/ai-index.ts || echo "Indexation reportée : elle se fera au prochain passage de la tâche planifiée."
 fi

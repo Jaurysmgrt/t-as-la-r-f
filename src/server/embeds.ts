@@ -76,8 +76,9 @@ export async function resolveEmbed(raw: string): Promise<EmbedInfo | null> {
   switch (d.provider) {
     case "youtube": {
       const o = await json<OEmbed>(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(`https://www.youtube.com/watch?v=${d.id}`)}`);
+      if (!o) return null; // vidéo supprimée, privée ou non intégrable
       return {
-        provider: "youtube", externalUrl: `https://www.youtube.com/watch?v=${d.id}`, embedUrl: `https://www.youtube-nocookie.com/embed/${d.id}`,
+        provider: "youtube", externalUrl: `https://www.youtube.com/watch?v=${d.id}`, embedUrl: `https://www.youtube-nocookie.com/embed/${d.id}?rel=0&modestbranding=1&playsinline=1&iv_load_policy=3`,
         thumbUrl: `https://i.ytimg.com/vi/${d.id}/hqdefault.jpg`, previewUrl: null, title: o?.title ?? null,
         attribution: o?.author_name ? `${o.author_name} sur YouTube` : "YouTube", license: null, mediaType: "video",
       };

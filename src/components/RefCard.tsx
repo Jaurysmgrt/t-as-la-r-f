@@ -30,7 +30,11 @@ export function RefCard({ r, why, priority = false }: { r: CardRef; why?: string
         <div className="fiche-media fiche-ext">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={ext} alt={`${r.title} — ${r.description.slice(0, 120)}`} loading={priority ? "eager" : "lazy"} decoding="async" referrerPolicy="no-referrer" />
-          {r.attribution && <span className="fiche-credit">{r.attribution}</span>}
+          {r.embed_provider && ["youtube", "vimeo", "dailymotion", "tiktok"].includes(r.embed_provider) && (
+            <span className="fiche-play" aria-label="Vidéo">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
+            </span>
+          )}
         </div>
       ) : (
         <div className="fiche-quote" aria-hidden="true">
