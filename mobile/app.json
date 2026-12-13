@@ -1,0 +1,31 @@
+{
+  "expo": {
+    "name": "T'as la ref ?",
+    "slug": "tas-la-ref",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "fr.taslaref.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#2E3FD9",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "fr.taslaref.app"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "scheme": "taslaref",
+    "extra": {
+      "apiUrl": "https://tas-la-ref.vercel.app"
+    }
+  }
+}

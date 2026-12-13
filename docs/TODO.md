@@ -23,4 +23,6 @@
 - [ ] Sauvegarde hebdomadaire `pg_dump` automatisée.
 
 ## Plus tard (évalué, non commencé)
-- Application mobile, extension de partage iOS (Share Extension) et Android (Sharesheet), claviers personnalisés (iOS Keyboard Extension, Android Commit Content API). La PWA couvre déjà le partage par la feuille de partage du système quand le navigateur le permet.
+- [x] Application mobile Expo (`mobile/`) : recherche, fiche, copie, partage. Typée et bundle compilé ; à tester sur téléphone avec Expo Go.
+- [ ] Clavier personnalisé (iOS Keyboard Extension, Android IME + Commit Content API) et extension de partage : code natif, build EAS requis.
+- [ ] Publication sur les stores (compte Apple Developer payant pour iOS).

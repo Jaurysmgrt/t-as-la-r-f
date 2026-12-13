@@ -9,3 +9,4 @@ Première version complète en local : moteur de recherche hybride, site public,
 - Visuels intégrés légalement : lien YouTube, GIPHY, Tenor, TikTok, Vimeo, Dailymotion ou Wikimedia Commons → lecteur, miniature et crédit officiels.
 - API publique v1 en lecture, CORS ouvert, limitée par visiteur.
 - `npm run ai:setup` : installation vérifiée (SHA-256) des modèles.
+- Application mobile Expo (`mobile/`) branchée sur l'API v1.
