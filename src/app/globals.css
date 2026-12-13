@@ -430,7 +430,7 @@ dialog.sheet[open] { animation: pop var(--dur-3) var(--ease-out); }
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
   @view-transition { navigation: none; }
 }
-@media (min-width: 961px) { .filters-panel > summary { display: none; } }
+@media (min-width: 961px) { .filters-panel > summary { display: none; } .filters-panel::details-content { content-visibility: visible; display: block; } .filters-panel:not([open]) > .filters { display: grid; } }
 
 /* ─────────────────────────────────────────────
    Studio d'administration : plus dense, même matière

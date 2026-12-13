@@ -52,6 +52,7 @@ const nextConfig: NextConfig = {
       "./storage/**",
     ],
   },
+  devIndicators: false,
   experimental: {
     serverActions: { bodySizeLimit: "64mb" },
   },

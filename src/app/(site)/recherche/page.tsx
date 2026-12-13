@@ -77,7 +77,7 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
       </div>
 
       <div className="results-layout">
-        <details className="filters-panel" open>
+        <details className="filters-panel" open={!!(filters.type || filters.lang || filters.decade || filters.category)}>
           <summary className="btn btn-sm" style={{ listStyle: "none", marginBottom: 12 }}>
             Filtres
           </summary>
