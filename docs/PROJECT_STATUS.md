@@ -23,7 +23,8 @@
 
 ## Tests réalisés
 
-- 14 tests unitaires (normalisation, phonétique, analyse de requête, TOTP RFC 6238, score de tendance, signatures de fichiers, empreinte visuelle, permissions).
+- 23 tests unitaires (normalisation, phonétique, analyse de requête, TOTP RFC 6238, score de tendance, signatures de fichiers, empreinte visuelle, permissions, liens de plateformes).
+- IA locale vérifiée : 14 requêtes floues évaluées en recherche sémantique ; transcription française d'une vidéo de test exacte, puis retrouvée par la recherche ; OCR et ffmpeg sans binaire système.
 - 6 parcours de bout en bout Playwright : recherche approximative, suggestions et fiche, description et absence de résultat, inscription → favori → collection → proposition → export, studio → création → téléversement → recherche par image, modération.
 - Typage strict, lint, build de production, captures desktop / mobile / mode sombre de toutes les pages du studio et des principales pages publiques, sans erreur console.
 
@@ -35,7 +36,6 @@ Voir [TODO.md](TODO.md) et [KNOWN_ISSUES.md](KNOWN_ISSUES.md). Points principaux
 
 - Mise en ligne : choix de l'hébergeur et création des comptes (Supabase, Vercel, R2) — voir [DEPLOYMENT.md](DEPLOYMENT.md).
 - Clés des sources (GIPHY, Tenor, YouTube, Reddit) : facultatives, gratuites.
-- Recherche sémantique par vecteurs : nécessite une clé et un budget (actuellement 0 €).
 
 ## Prochaine action prioritaire
 

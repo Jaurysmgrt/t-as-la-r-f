@@ -10,6 +10,7 @@ export function RefCard({ r, why, priority = false }: { r: CardRef; why?: string
   const era = eraLabel(r.era_start, r.era_end);
   const hasMedia = !!r.primary_media_id && !!r.thumb_key;
   const ratio = r.width && r.height ? `${r.width} / ${r.height}` : undefined;
+  const ext = !hasMedia && r.thumb_url ? r.thumb_url : null;
   return (
     <Link href={`/ref/${r.slug}`} className="fiche" data-tone={toneFor(r.slug)} prefetch={false}>
       {hasMedia ? (
@@ -25,13 +26,19 @@ export function RefCard({ r, why, priority = false }: { r: CardRef; why?: string
           />
           {r.media_kind !== "image" && <span className="badge media-badge">{MEDIA_LABELS[r.media_kind ?? "image"]}</span>}
         </div>
+      ) : ext ? (
+        <div className="fiche-media fiche-ext">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={ext} alt={`${r.title} — ${r.description.slice(0, 120)}`} loading={priority ? "eager" : "lazy"} decoding="async" referrerPolicy="no-referrer" />
+          {r.attribution && <span className="fiche-credit">{r.attribution}</span>}
+        </div>
       ) : (
         <div className="fiche-quote" aria-hidden="true">
           {r.quote ? <q>{r.quote}</q> : <span>{r.title}</span>}
         </div>
       )}
       <div className="fiche-body">
-        {hasMedia || r.quote ? <span className="fiche-title">{r.title}</span> : <span className="fiche-desc">{r.description}</span>}
+        {hasMedia || ext || r.quote ? <span className="fiche-title">{r.title}</span> : <span className="fiche-desc">{r.description}</span>}
         <span className="fiche-meta">
           <span>{MEDIA_LABELS[r.media_type]}</span>
           {era && <span>{era}</span>}

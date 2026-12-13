@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
-import { ocrImage, runFfmpeg, runFfprobe } from "./tools";
+import { ocrImage, probeVideo, runFfmpeg } from "./tools";
 import { db } from "../db";
 import { storage } from "../storage";
 import { sha256 } from "../security";
@@ -75,7 +75,7 @@ export interface IngestResult {
  * Valide, analyse, optimise et stocke un média.
  * Images : WebP optimisé + miniature 480 px, dHash, couleur dominante, transparence, OCR si disponible.
  * GIF : conservé tel quel (animation), miniature fixe.
- * Vidéos : conservées (MP4/WebM), affiche extraite à 1 s, durée et dimensions via ffprobe, dHash de l'affiche.
+ * Vidéos : conservées (MP4/WebM), affiche extraite à 1 s, durée et dimensions lues par ffmpeg, dHash de l'affiche.
  */
 export async function ingestMedia(
   buf: Buffer,
@@ -112,12 +112,11 @@ export async function ingestMedia(
         const ext = mime === "video/webm" ? "webm" : "mp4";
         const src = join(dir, `in.${ext}`);
         await writeFile(src, buf);
-        const { stdout } = await runFfprobe(["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height:format=duration", "-of", "json", src], 20_000);
-        const probe = JSON.parse(stdout) as { streams?: { width: number; height: number }[]; format?: { duration?: string } };
-        if (!probe.streams?.length) throw new MediaError("Aucune piste vidéo lisible : fichier corrompu ?");
-        width = probe.streams[0].width;
-        height = probe.streams[0].height;
-        duration = Math.round(Number(probe.format?.duration ?? 0) * 1000);
+        const probe = await probeVideo(src);
+        if (!probe) throw new MediaError("Aucune piste vidéo lisible : fichier corrompu ?");
+        width = probe.width;
+        height = probe.height;
+        duration = probe.durationMs;
         const frame = join(dir, "poster.jpg");
         await runFfmpeg(["-v", "error", "-ss", duration > 1500 ? "1" : "0", "-i", src, "-frames:v", "1", "-q:v", "3", frame], 30_000);
         still = await readFile(frame);

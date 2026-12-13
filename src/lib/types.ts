@@ -21,4 +21,8 @@ export interface CardRef {
   views: number;
   is_sticker: boolean;
   sensitive: boolean;
+  thumb_url: string | null;
+  preview_url: string | null;
+  embed_provider: string | null;
+  attribution: string | null;
 }

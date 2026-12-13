@@ -1,5 +1,6 @@
 "use server";
 
+import { resolveEmbed } from "@/server/embeds";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import QRCode from "qrcode";
@@ -121,6 +122,18 @@ export async function saveRef(_: R<{ id: string }> | null, form: FormData): Prom
       moderation_status: d.moderation_status, rights_status: d.rights_status, license: d.license || null,
       external_url: d.external_url || null, embed_url: d.embed_url || null, is_sticker: d.is_sticker === "on", sensitive: d.sensitive === "on",
     };
+    // Lien de plateforme (YouTube, GIPHY, Tenor, TikTok, Commons…) : on récupère lecteur, miniature et attribution officiels
+    const ext: Record<string, string | null> = { thumb_url: null, preview_url: null, embed_provider: null, attribution: null };
+    if (vals.external_url) {
+      const e = await resolveEmbed(vals.external_url);
+      if (e) {
+        Object.assign(ext, { thumb_url: e.thumbUrl, preview_url: e.previewUrl, embed_provider: e.provider, attribution: e.attribution });
+        vals.embed_url = vals.embed_url || e.embedUrl;
+        vals.license = vals.license || e.license;
+        if (!vals.origin_platform) vals.origin_platform = ({ youtube: "YouTube", giphy: "GIPHY", tenor: "Tenor", tiktok: "TikTok", wikimedia: "Wikimedia Commons", vimeo: "Vimeo", dailymotion: "Dailymotion" } as const)[e.provider];
+      }
+    }
+    Object.assign(vals, ext);
     let id = d.id;
     await sql.begin(async (tx) => {
       if (id) {

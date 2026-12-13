@@ -1,10 +1,12 @@
 # Problèmes connus et limites
 
-- **Catalogue sans médias hébergés.** Les 51 fiches de départ sont textuelles : les cartes affichent la réplique ou le titre. Choix volontaire (droits d'auteur). La recherche par image ne trouve donc que les fiches auxquelles un média a été ajouté.
-- **Connecteurs non testés en conditions réelles.** L'environnement de développement bloque les appels réseau sortants. Le code suit les API documentées ; à valider au premier lancement (Studio → Sources → Synchroniser), les erreurs s'affichent dans l'historique.
-- **ffmpeg et tesseract absents sur l'hébergement serverless** : pas d'import vidéo ni d'OCR sur Vercel. Fonctionnent en local, en CI et sur un hébergement Docker.
+- **Catalogue sans médias hébergés.** Les 51 fiches de départ sont textuelles (choix volontaire, droits d'auteur). Solution en place : coller dans le studio le lien YouTube, GIPHY, Tenor, TikTok, Vimeo, Dailymotion ou Wikimedia Commons de la référence ; la fiche affiche alors le lecteur, la miniature et le crédit officiels, sans copie sur nos serveurs. Reste à faire fiche par fiche. La recherche par image ne trouve que les médias hébergés (l'empreinte visuelle demande le fichier).
+- **Connecteurs et oEmbed non testés en conditions réelles.** L'environnement de développement bloque les appels réseau sortants (seuls les identifiants sont extraits localement, testés). Le code suit les API documentées ; à valider au premier lancement (Studio → Sources → Synchroniser), les erreurs s'affichent dans l'historique.
+- **Vidéo, OCR et transcription sur serverless** : ffmpeg, ffprobe et l'OCR (tesseract.js, français + anglais) sont fournis par des paquets npm, donc fonctionnent sans binaire système (testé avec `FORCE_BUNDLED_TOOLS=1`). Sur Vercel, les modèles d'IA (130 Mo pour la recherche, 250 Mo pour Whisper) dépassent la taille d'une fonction : ils se téléchargent dans /tmp au premier appel de chaque instance (quelques secondes à froid). Pour des transcriptions longues, préférer le worker (`npm run worker`) sur une machine durable.
 - **Visiteurs non dédoublonnés sur plusieurs jours** : conséquence assumée de la mesure sans cookie.
-- **Recherche sémantique par vecteurs désactivée** (budget IA à 0). Les descriptions très éloignées du vocabulaire du catalogue peuvent donner des résultats de confiance faible ; c'est indiqué à l'utilisateur.
+- **Recherche sémantique** : active par défaut, gratuite, avec un modèle local (multilingual-e5-small). Un modèle plus grand ou payant (OpenAI, Mistral) reste possible par variable d'environnement. Au-delà de ~50 000 fiches, ajouter un index HNSW sur les vecteurs.
+- **Transcription automatique** : Whisper small en local, gratuit, ~1× le temps réel sur 2 cœurs. Qualité bonne sur une voix claire, moindre sur de la musique ou plusieurs voix ; la transcription reste corrigeable dans le studio.
+- **Applications mobiles et claviers** : non publiés sur les stores (voir TODO).
 - **Limiteur de connexion par compte** : après 8 échecs en 15 minutes, le compte est temporairement bloqué, même pour son propriétaire. Compromis contre la force brute.
 - **Dictée vocale** : dépend du navigateur (Chrome, Edge, Safari) ; Firefox ne la propose pas, un message l'explique.
 - **Copie d'image** : un GIF est copié en PNG fixe (limite du presse-papiers des navigateurs).

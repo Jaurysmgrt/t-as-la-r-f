@@ -1,12 +1,15 @@
 # À faire
 
 ## Contenu
-- [ ] Ajouter des médias aux fiches de départ quand les droits le permettent (licences libres, intégrations officielles).
+- [ ] Coller le lien officiel (YouTube, GIPHY, Tenor, TikTok, Commons) de chacune des 51 fiches de départ dans le studio.
 - [ ] Vérifier les origines marquées « estimée » (9 fiches) et compléter les sources.
 - [ ] Élargir le catalogue (objectif : 500 fiches) en partant des recherches sans résultat du tableau de bord.
 
 ## Produit
-- [ ] Transcription automatique des vidéos (fournisseur Whisper ou équivalent, avec budget) ; aujourd'hui la transcription est saisie ou collée depuis des sous-titres.
+- [x] Transcription automatique des vidéos (Whisper local, gratuit), lancée à l'import et à la demande.
+- [x] Recherche sémantique activée (modèle local gratuit).
+- [x] Visuels intégrés depuis les plateformes officielles (lien collé dans le studio).
+- [x] API publique v1 en lecture (`/api/v1/search`, `/refs/:slug`, `/random`, `/trends`, `/suggest`) pour le mobile et les extensions.
 - [ ] Description automatique des images par un modèle de vision, marquée « suggérée par IA » (le statut existe déjà).
 - [ ] Stickers animés (WebP animé) ; aujourd'hui PNG fixe, le GIF d'origine reste téléchargeable.
 - [ ] Collections collaboratives, classements communautaires, palette de commandes.

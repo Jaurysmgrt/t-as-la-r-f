@@ -82,7 +82,7 @@ export function RefEditor({ initial, categories }: { initial: EditorRef; categor
       <div className="form-grid">
         {S("rights_status", "Droits du média", [["link_only", "Lien seulement (pas de fichier public)"], ["licensed", "Sous licence"], ["user_owned", "Fourni par l'auteur"], ["fair_use_review", "À vérifier"], ["takedown", "Retiré (ayant droit)"]])}
         {T("license", "Licence / attribution", { placeholder: "CC BY-SA 4.0 — Auteur" })}
-        {T("external_url", "Lien externe", { type: "url" })}
+        {T("external_url", "Lien de la plateforme d’origine (YouTube, GIPHY, Tenor, TikTok, Commons…) — lecteur, miniature et crédit récupérés à l’enregistrement", { type: "url" })}
         {T("embed_url", "Lecteur intégré", { placeholder: "https://www.youtube-nocookie.com/embed/…" })}
       </div>
       <div style={{ display: "flex", gap: 18, flexWrap: "wrap" }}>

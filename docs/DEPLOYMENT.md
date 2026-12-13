@@ -21,7 +21,9 @@ Crée un bucket privé, puis renseigne `STORAGE_DRIVER=s3`, `S3_ENDPOINT`, `S3_B
 2. Variables d'environnement : `DATABASE_URL` (transaction pooler), `APP_URL` (ex. https://tas-la-ref.vercel.app), `APP_SECRET` (`openssl rand -hex 32`), stockage S3, `CRON_SECRET`, `STUDIO_REQUIRE_2FA=true`.
 3. Déploie. HTTPS est automatique.
 
-Limites à connaître sur l'hébergement serverless : `ffmpeg` et `tesseract` n'y sont pas installés. Conséquence : l'import de vidéos et la lecture du texte dans les images ne fonctionnent pas sur Vercel (les images fonctionnent). Pour les activer, héberge l'app sur un serveur avec Docker (Render, Fly.io, Railway ont des offres gratuites ou très basses) ou fais tourner `npm run worker` sur une machine qui a ces outils.
+Sur Vercel, ffmpeg et l'OCR viennent des paquets npm : vidéo et lecture du texte des images fonctionnent. Mets `EMBEDDINGS_PROVIDER=local` : le modèle de recherche (130 Mo) se télécharge dans /tmp au premier appel de chaque instance. La transcription Whisper (250 Mo, ~1× le temps réel) est possible mais lente à froid ; pour beaucoup de vidéos, fais tourner `npm run ai:setup && npm run worker` sur une machine durable (Render, Fly.io, un vieux PC).
+
+État actuel (13/12/2026) : projet Vercel `tas-la-ref` créé, relié au dépôt, **mis en pause** volontairement (pas de mise en ligne pour l'instant). Base Supabase `tas-la-ref` (Paris) avec le schéma, sans données. Il reste : rôle de base dédié, secrets (`DATABASE_URL`, `APP_SECRET`, `CRON_SECRET`, `SETUP_SECRET`), `EMBEDDINGS_PROVIDER=local`, initialisation par `POST /api/setup`, puis réactiver le projet.
 
 ## 4. Automatisations
 

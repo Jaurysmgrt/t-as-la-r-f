@@ -39,6 +39,7 @@ export interface SearchResult {
 export const CARD_COLUMNS = `
   r.id, r.slug, r.title, r.description, r.media_type, r.language, r.era_start, r.era_end,
   r.origin_label, r.origin_status, r.primary_media_id, r.views, r.is_sticker, r.sensitive,
+  r.thumb_url, r.preview_url, r.embed_provider, r.attribution,
   m.thumb_key, m.kind AS media_kind, m.width, m.height, m.dominant_color, m.has_alpha,
   (SELECT t.term FROM ref_terms t WHERE t.ref_id = r.id AND t.kind = 'quote' ORDER BY t.id LIMIT 1) AS quote`;
 

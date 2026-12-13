@@ -312,6 +312,8 @@ p { margin: 0; }
 .fiche-media { position: relative; background: var(--paper-2); }
 .fiche-media img, .fiche-media video { width: 100%; height: auto; object-fit: cover; }
 .fiche-media .badge { position: absolute; left: 10px; top: 10px; }
+.fiche-ext img { aspect-ratio: 4 / 3; }
+.fiche-credit { position: absolute; right: 8px; bottom: 8px; font-size: 11px; line-height: 1; padding: 4px 6px; border-radius: 6px; background: rgb(22 26 51 / .72); color: #EEF0F7; max-width: calc(100% - 16px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fiche-quote {
   padding: 22px 18px 18px; min-height: 150px; display: flex; align-items: flex-end;
   font-family: var(--font-display); font-weight: 640; font-size: clamp(1.25rem, 9cqi, 1.9rem); line-height: 1.02; letter-spacing: -0.025em;

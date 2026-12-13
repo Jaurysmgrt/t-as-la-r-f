@@ -15,10 +15,10 @@
     "e2e": "playwright test",
     "reindex": "tsx --env-file=.env.local scripts/reindex.ts",
     "check": "tsc --noEmit && eslint src && vitest run",
-    "ai:index": "tsx --env-file=.env.local scripts/ai-index.ts"
+    "ai:index": "tsx --env-file=.env.local scripts/ai-index.ts",
+    "ai:setup": "node scripts/ai-setup.mjs"
   },
   "dependencies": {
-    "@ffprobe-installer/ffprobe": "^2.1.2",
     "@fontsource-variable/bricolage-grotesque": "^5.3.1",
     "@huggingface/transformers": "^4.3.2",
     "@node-rs/argon2": "^2.2.2",

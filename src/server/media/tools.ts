@@ -8,7 +8,7 @@ import sharp from "sharp";
 
 /**
  * Outils médias portables : on privilégie les binaires du système quand ils existent,
- * sinon ceux fournis par npm (ffmpeg-static, @ffprobe-installer, tesseract.js). Ainsi
+ * sinon ceux fournis par npm (ffmpeg-static, tesseract.js). Ainsi
  * vidéos, OCR et transcription fonctionnent aussi sur un hébergement serverless.
  */
 const run = promisify(execFile);
@@ -25,24 +25,36 @@ async function hasBinary(name: string): Promise<boolean> {
 }
 
 let ffmpegPath: Promise<string> | null = null;
-let ffprobePath: Promise<string> | null = null;
 
 export function ffmpeg(): Promise<string> {
   ffmpegPath ??= hasBinary("ffmpeg").then((ok) => (ok ? "ffmpeg" : (req("ffmpeg-static") as string)));
   return ffmpegPath;
 }
 
-export function ffprobe(): Promise<string> {
-  ffprobePath ??= hasBinary("ffprobe").then((ok) => (ok ? "ffprobe" : (req("@ffprobe-installer/ffprobe") as { path: string }).path));
-  return ffprobePath;
-}
-
 export async function runFfmpeg(args: string[], timeout = 60_000) {
   return run(await ffmpeg(), args, { timeout, maxBuffer: 256 * 1024 * 1024, encoding: "buffer" });
 }
 
-export async function runFfprobe(args: string[], timeout = 20_000) {
-  return run(await ffprobe(), args, { timeout });
+/**
+ * Dimensions et durée d'une vidéo, lues dans la sortie de `ffmpeg -i` : un seul binaire à embarquer
+ * (ffprobe doublerait la taille des fonctions serverless).
+ */
+export async function probeVideo(src: string): Promise<{ width: number; height: number; durationMs: number } | null> {
+  let err = "";
+  try {
+    await run(await ffmpeg(), ["-hide_banner", "-i", src], { timeout: 20_000 });
+  } catch (e) {
+    err = String((e as { stderr?: string }).stderr ?? "");
+  }
+  return parseFfmpegInfo(err);
+}
+
+export function parseFfmpegInfo(text: string): { width: number; height: number; durationMs: number } | null {
+  const v = text.match(/Stream #\S+.*?Video:.*?,\s(\d{2,5})x(\d{2,5})[\s,]/);
+  if (!v) return null;
+  const d = text.match(/Duration:\s*(\d+):(\d{2}):(\d{2}(?:\.\d+)?)/);
+  const durationMs = d ? Math.round((Number(d[1]) * 3600 + Number(d[2]) * 60 + Number(d[3])) * 1000) : 0;
+  return { width: Number(v[1]), height: Number(v[2]), durationMs };
 }
 
 // ───── OCR ─────
@@ -56,8 +68,11 @@ async function tesseractJs(): Promise<TessWorker> {
     // Les données de langue viennent des paquets npm ; on les réunit dans un même dossier
     const langDir = join(tmpdir(), "tlr-tessdata");
     await mkdir(langDir, { recursive: true });
-    for (const code of ["fra", "eng"]) {
-      const pkg = req(`@tesseract.js-data/${code}`) as { langPath: string };
+    const langs: [string, { langPath: string }][] = [
+      ["fra", req("@tesseract.js-data/fra") as { langPath: string }],
+      ["eng", req("@tesseract.js-data/eng") as { langPath: string }],
+    ];
+    for (const [code, pkg] of langs) {
       await copyFile(join(pkg.langPath, `${code}.traineddata.gz`), join(langDir, `${code}.traineddata.gz`));
     }
     const worker = await createWorker(["fra", "eng"], 1, {
