@@ -188,6 +188,46 @@ const connectors: Record<string, (s: SourceRow) => Promise<SourceItem[]>> = {
     return out;
   },
 
+  /** Wikidata (CC0) : tous les éléments « mème Internet » et ses sous-classes, les plus connus d'abord. */
+  async wikidata(s) {
+    const limit = Math.min(num(s.config.limit, 500), 2000);
+    const offset = num(s.config.offset, 0);
+    const query = `SELECT ?item ?lfr ?len ?dfr ?den ?inception ?frwiki ?enwiki ?links WHERE {
+  ?item wdt:P31/wdt:P279* wd:Q2927074 ; wikibase:sitelinks ?links .
+  OPTIONAL { ?item rdfs:label ?lfr FILTER(LANG(?lfr) = "fr") }
+  OPTIONAL { ?item rdfs:label ?len FILTER(LANG(?len) = "en") }
+  OPTIONAL { ?item schema:description ?dfr FILTER(LANG(?dfr) = "fr") }
+  OPTIONAL { ?item schema:description ?den FILTER(LANG(?den) = "en") }
+  OPTIONAL { ?item wdt:P571 ?inception }
+  OPTIONAL { ?frwiki schema:about ?item ; schema:isPartOf <https://fr.wikipedia.org/> }
+  OPTIONAL { ?enwiki schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> }
+} ORDER BY DESC(?links) LIMIT ${limit} OFFSET ${offset}`;
+    type V = { value: string };
+    type R = { results: { bindings: Record<string, V | undefined>[] } };
+    const data = await getJson<R>(`https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(query)}`, {
+      headers: { Accept: "application/sparql-results+json" },
+    });
+    const seen = new Map<string, SourceItem>();
+    for (const b of data.results.bindings) {
+      const id = b.item?.value.split("/").pop();
+      const title = b.lfr?.value ?? b.len?.value;
+      if (!id || !title || /^Q\d+$/.test(title) || seen.has(id)) continue;
+      const desc = b.dfr?.value ?? b.den?.value ?? null;
+      const year = b.inception?.value ? new Date(b.inception.value) : null;
+      seen.set(id, {
+        external_id: id,
+        url: b.frwiki?.value ?? b.enwiki?.value ?? `https://www.wikidata.org/wiki/${id}`,
+        title,
+        summary: desc,
+        media_url: null,
+        author: null,
+        published_at: year && !isNaN(+year) ? year : null,
+        raw: { wikidata: id, labelEn: b.len?.value ?? null, wikipedia: b.frwiki?.value ?? b.enwiki?.value ?? null, sitelinks: Number(b.links?.value ?? 0), license: null },
+      });
+    }
+    return [...seen.values()];
+  },
+
   async manual() {
     return [];
   },

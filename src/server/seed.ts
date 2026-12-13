@@ -6,8 +6,9 @@ import { hashPassword } from "./password";
 import { AUTOMATIONS, CATEGORIES, EDITORIAL_COLLECTIONS, REFS, RELATIONS, SOURCES } from "../../db/seed/catalog";
 import { MORE_REFS } from "../../db/seed/catalog-more";
 import { RECENT_REFS } from "../../db/seed/catalog-2020s";
+import { CLASSIC_REFS } from "../../db/seed/catalog-classics";
 
-const ALL_REFS = [...REFS, ...MORE_REFS, ...RECENT_REFS];
+const ALL_REFS = [...REFS, ...MORE_REFS, ...RECENT_REFS, ...CLASSIC_REFS];
 
 export async function runSeed(): Promise<{ refs: number; created: number }> {
   const sql = db();
@@ -68,7 +69,7 @@ export async function runSeed(): Promise<{ refs: number; created: number }> {
 
   for (const s of SOURCES) {
     await sql`INSERT INTO sources (slug, name, connector, config, enabled, access_mode, limits, reuse_terms, reliability, requires_key, sync_interval_minutes, status)
-      VALUES (${s.slug}, ${s.name}, ${s.connector}, ${sql.json(s.config)}, false, ${s.access_mode}, ${s.limits}, ${s.reuse_terms},
+      VALUES (${s.slug}, ${s.name}, ${s.connector}, ${sql.json(s.config)}, ${"enabled" in s ? !!s.enabled : false}, ${s.access_mode}, ${s.limits}, ${s.reuse_terms},
         ${s.reliability}, ${s.requires_key}, ${s.sync_interval_minutes}, ${s.connector === "manual" ? "disabled" : "idle"})
       ON CONFLICT (slug) DO UPDATE SET access_mode = EXCLUDED.access_mode, limits = EXCLUDED.limits, reuse_terms = EXCLUDED.reuse_terms`;
   }
