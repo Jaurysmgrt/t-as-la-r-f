@@ -205,13 +205,20 @@ export async function wikiSummary(lang: "fr" | "en", title: string): Promise<Sum
 /** Deux à trois phrases, sans dépasser ~460 caractères. */
 export function shortExtract(text: string): string {
   const clean = text.replace(/\s+/g, " ").trim();
-  const sentences = clean.match(/[^.!?]+[.!?]+(\s|$)/g) ?? [clean];
+  // Coupe seulement entre deux phrases (ponctuation + espace + majuscule), jamais dans « Smile.dk » ou « U.S.A. »
+  const sentences = clean.split(/(?<=[.!?…])\s+(?=[A-ZÀ-ÖØ-Ý«"“(0-9])/);
   let out = "";
   for (const s of sentences) {
-    if ((out + s).length > 460 && out) break;
-    out += s;
+    if (out && (out + " " + s).length > 460) break;
+    out = out ? `${out} ${s}` : s;
   }
-  return (out || clean.slice(0, 460)).trim();
+  if (out.length > 520) out = `${out.slice(0, 500).replace(/\s+\S*$/, "")}…`;
+  return out.trim();
+}
+
+/** Un résumé commencé en plein milieu d'une phrase (ancien découpage). */
+export function looksTruncated(desc: string): boolean {
+  return /^[^A-ZÀ-ÖØ-Ý0-9«"“'(¿¡]/.test(desc.trim());
 }
 
 /** Choisit le meilleur média disponible : vidéo YouTube, image Commons, puis image de l'article. */
@@ -253,8 +260,8 @@ export async function runWikidataImport(opts: { limit?: number; categories?: boo
   log(`Total à traiter : ${memes.length} éléments (dont ${memes.length - wd.length} venus des catégories Wikipédia).`);
 
   // Index des fiches existantes par titre, slug, alias et identifiant Wikidata
-  const refs = await sql<{ id: string; slug: string; title: string; wikidata_id: string | null; has_media: boolean }[]>`
-    SELECT id, slug, title, wikidata_id, (thumb_url IS NOT NULL OR embed_url IS NOT NULL OR primary_media_id IS NOT NULL) AS has_media FROM refs`;
+  const refs = await sql<{ id: string; slug: string; title: string; wikidata_id: string | null; has_media: boolean; description?: string; imported?: boolean }[]>`
+    SELECT id, slug, title, wikidata_id, description, origin_label IN ('Recensé sur Wikidata', 'Article Wikipédia') AS imported, (thumb_url IS NOT NULL OR embed_url IS NOT NULL OR primary_media_id IS NOT NULL) AS has_media FROM refs`;
   const terms = await sql<{ ref_id: string; term: string }[]>`SELECT ref_id, term FROM ref_terms WHERE kind IN ('alias', 'misspelling')`;
   const byKey = new Map<string, (typeof refs)[number]>();
   const byWd = new Map<string, (typeof refs)[number]>();
@@ -286,6 +293,14 @@ export async function runWikidataImport(opts: { limit?: number; categories?: boo
 
     if (existing) {
       if (!existing.wikidata_id) await sql`UPDATE refs SET wikidata_id = ${m.id} WHERE id = ${existing.id} AND wikidata_id IS NULL`.catch(() => {});
+      if (existing.imported && existing.description && looksTruncated(existing.description)) {
+        const s = (m.frTitle ? await wikiSummary("fr", m.frTitle) : null) ?? (m.enTitle ? await wikiSummary("en", m.enTitle) : null);
+        if (s?.extract) {
+          existing.description = shortExtract(s.extract);
+          await sql`UPDATE refs SET description = ${existing.description} WHERE id = ${existing.id}`;
+          await reindexRef(existing.id);
+        }
+      }
       if (existing.has_media) return;
       const summary = m.frTitle ? await wikiSummary("fr", m.frTitle) : m.enTitle ? await wikiSummary("en", m.enTitle) : null;
       const e = await bestMedia(m, summary);

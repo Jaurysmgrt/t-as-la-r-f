@@ -10,7 +10,7 @@ const securityHeaders = [
       "default-src 'self'",
       `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
       "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: blob: https://media.giphy.com https://*.giphy.com https://media.tenor.com https://upload.wikimedia.org https://i.ytimg.com https://*.tiktokcdn.com https://*.tiktokcdn-us.com https://*.cdninstagram.com https://*.fbcdn.net https://i.vimeocdn.com https://*.dmcdn.net https://c.tenor.com",
+      "img-src 'self' data: blob: https://media.giphy.com https://*.giphy.com https://media.tenor.com https://upload.wikimedia.org https://*.wikimedia.org https://i.ytimg.com https://*.tiktokcdn.com https://*.tiktokcdn-us.com https://*.cdninstagram.com https://*.fbcdn.net https://i.vimeocdn.com https://*.dmcdn.net https://c.tenor.com",
       "media-src 'self' blob: https://*.giphy.com https://media.tenor.com",
       "font-src 'self' data:",
       "connect-src 'self'",
