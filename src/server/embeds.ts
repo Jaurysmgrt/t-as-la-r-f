@@ -4,7 +4,7 @@
  * réhéberger. C'est la façon légale de montrer un meme dont on ne détient pas les droits.
  */
 export interface EmbedInfo {
-  provider: "youtube" | "giphy" | "tenor" | "tiktok" | "wikimedia" | "vimeo" | "dailymotion";
+  provider: "youtube" | "giphy" | "tenor" | "tiktok" | "instagram" | "wikimedia" | "vimeo" | "dailymotion";
   externalUrl: string;
   embedUrl: string | null;
   thumbUrl: string | null;
@@ -52,6 +52,10 @@ export function detectProvider(raw: string): { provider: EmbedInfo["provider"]; 
   if (h.endsWith("tiktok.com")) {
     const id = u.pathname.match(/\/video\/(\d+)/)?.[1];
     return id ? { provider: "tiktok", id } : null;
+  }
+  if (h.endsWith("instagram.com")) {
+    const m = u.pathname.match(/\/(p|reel|reels|tv)\/([\w-]{5,})/);
+    return m ? { provider: "instagram", id: `${m[1] === "p" ? "p" : "reel"}/${m[2]}` } : null;
   }
   if (h === "commons.wikimedia.org") {
     const file = decodeURIComponent(u.pathname.replace(/^\/wiki\//, ""));
@@ -101,6 +105,14 @@ export async function resolveEmbed(raw: string): Promise<EmbedInfo | null> {
       return {
         provider: "tiktok", externalUrl: url, embedUrl: `https://www.tiktok.com/embed/v2/${d.id}`, thumbUrl: o?.thumbnail_url ?? null,
         previewUrl: null, title: o?.title ?? null, attribution: o?.author_name ? `@${o.author_name} sur TikTok` : "TikTok", license: null, mediaType: "video",
+      };
+    }
+    case "instagram": {
+      // Lecteur officiel d'Instagram (sans jeton : pas de miniature, l'intégration s'affiche directement)
+      const isReel = d.id.startsWith("reel/");
+      return {
+        provider: "instagram", externalUrl: `https://www.instagram.com/${d.id}/`, embedUrl: `https://www.instagram.com/${d.id}/embed/`,
+        thumbUrl: null, previewUrl: null, title: null, attribution: "Instagram", license: null, mediaType: isReel ? "video" : "image",
       };
     }
     case "vimeo": {

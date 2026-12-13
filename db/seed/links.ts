@@ -36,3 +36,18 @@ export const VIDEO_LINKS: Record<string, [id: string, mustContain: RegExp]> = {
   "apt-rose": ["ekr2nIex040", /apt/i],
   "wellerman-sea-shanty": ["qP-7GNoDJ5c", /wellerman/i],
 };
+
+/** Vidéos TikTok et Instagram d'origine (ou reprise de référence), lues dans le lecteur officiel intégré. */
+export const SOCIAL_LINKS: Record<string, string> = {
+  "very-demure": "https://www.tiktok.com/@joolieannie/video/7404885268412566830",
+  "wellerman-sea-shanty": "https://www.tiktok.com/@nathanevanss/video/6910995345421962498",
+  "kombucha-girl": "https://www.tiktok.com/@brittany_broski/video/6722234609188310277",
+  "girl-dinner": "https://www.tiktok.com/@liviemaher/video/7232130214506057003",
+  "pedro-raccoon": "https://www.tiktok.com/@justinwonnink/video/7357119478032764193",
+  "its-corn": "https://www.tiktok.com/@recesstherapy/video/7135854415000423722",
+  "le-poisson-steve": "https://www.tiktok.com/@vigzvigz/video/7488800734520036630",
+  "aura-farming-pacu-jalur": "https://www.tiktok.com/@pacu.jalur.story/video/7522032416689556743",
+  "punch-the-monkey": "https://www.tiktok.com/@abcnewslive/video/7609355722727427342",
+  "moo-deng": "https://www.tiktok.com/@bbcnews/video/7414184365233655072",
+  "saratoga-morning-routine": "https://www.tiktok.com/@dailymail/video/7485421516427906350",
+};

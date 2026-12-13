@@ -130,7 +130,7 @@ export async function saveRef(_: R<{ id: string }> | null, form: FormData): Prom
         Object.assign(ext, { thumb_url: e.thumbUrl, preview_url: e.previewUrl, embed_provider: e.provider, attribution: e.attribution });
         vals.embed_url = vals.embed_url || e.embedUrl;
         vals.license = vals.license || e.license;
-        if (!vals.origin_platform) vals.origin_platform = ({ youtube: "YouTube", giphy: "GIPHY", tenor: "Tenor", tiktok: "TikTok", wikimedia: "Wikimedia Commons", vimeo: "Vimeo", dailymotion: "Dailymotion" } as const)[e.provider];
+        if (!vals.origin_platform) vals.origin_platform = ({ youtube: "YouTube", giphy: "GIPHY", tenor: "Tenor", tiktok: "TikTok", instagram: "Instagram", wikimedia: "Wikimedia Commons", vimeo: "Vimeo", dailymotion: "Dailymotion" } as const)[e.provider];
       }
     }
     Object.assign(vals, ext);

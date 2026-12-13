@@ -18,7 +18,7 @@ export function MediaStage({
 }) {
   const [playing, setPlaying] = useState(false);
   const isVideo = !!embedUrl && ["youtube", "vimeo", "dailymotion", "tiktok"].includes(provider ?? "");
-  const ratio = provider === "tiktok" ? "9 / 16" : provider === "giphy" || provider === "tenor" ? "1 / 1" : "16 / 9";
+  const ratio = provider === "tiktok" ? "9 / 16" : provider === "instagram" ? "4 / 5" : provider === "giphy" || provider === "tenor" ? "1 / 1" : "16 / 9";
 
   if (embedUrl && (!isVideo || playing || !thumbUrl)) {
     const src = isVideo && playing ? `${embedUrl}${embedUrl.includes("?") ? "&" : "?"}autoplay=1` : embedUrl;

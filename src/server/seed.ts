@@ -7,7 +7,7 @@ import { AUTOMATIONS, CATEGORIES, EDITORIAL_COLLECTIONS, REFS, RELATIONS, SOURCE
 import { MORE_REFS } from "../../db/seed/catalog-more";
 import { RECENT_REFS } from "../../db/seed/catalog-2020s";
 import { CLASSIC_REFS } from "../../db/seed/catalog-classics";
-import { VIDEO_LINKS } from "../../db/seed/links";
+import { SOCIAL_LINKS, VIDEO_LINKS } from "../../db/seed/links";
 import { FR_REFS } from "../../db/seed/catalog-fr";
 
 const ALL_REFS = [...REFS, ...MORE_REFS, ...RECENT_REFS, ...CLASSIC_REFS, ...FR_REFS];
@@ -32,15 +32,21 @@ export async function runSeed(): Promise<{ refs: number; created: number }> {
       RETURNING id, (xmax = 0) AS inserted`;
     if (row.inserted) created++;
     const vid = VIDEO_LINKS[r.slug];
-    const link = r.link ?? (vid ? `https://www.youtube.com/watch?v=${vid[0]}` : null);
+    const social = SOCIAL_LINKS[r.slug];
+    const link = r.link ?? social ?? (vid ? `https://www.youtube.com/watch?v=${vid[0]}` : null);
     if (link) {
       // Lecteur et miniature officiels ; ne remplace jamais un lien déjà choisi dans le studio
-      const [cur] = await sql<{ embed_url: string | null; thumb_url: string | null }[]>`SELECT embed_url, thumb_url FROM refs WHERE id = ${row.id}`;
-      const e = cur.embed_url || cur.thumb_url ? null : await resolveEmbed(link);
-      if (e && (!vid || vid[1].test(e.title ?? ""))) {
+      const [cur] = await sql<{ embed_url: string | null; thumb_url: string | null; external_url: string | null; embed_provider: string | null }[]>`
+        SELECT embed_url, thumb_url, external_url, embed_provider FROM refs WHERE id = ${row.id}`;
+      // Une vidéo d'origine (TikTok, Instagram) remplace une simple image, jamais une vidéo déjà en place
+      const isVideo = ["youtube", "tiktok", "instagram", "vimeo", "dailymotion"].includes(cur.embed_provider ?? "");
+      const free = !cur.embed_url && !cur.thumb_url;
+      const upgrade = !!social && !isVideo && cur.external_url !== link;
+      const e = free || upgrade ? await resolveEmbed(link) : null;
+      if (e && (social || r.link || !vid || vid[1].test(e.title ?? ""))) {
         await sql`UPDATE refs SET external_url = ${link}, embed_url = ${e.embedUrl}, thumb_url = ${e.thumbUrl}, preview_url = ${e.previewUrl},
-          embed_provider = ${e.provider}, attribution = ${e.attribution}, origin_platform = coalesce(origin_platform, ${e.provider === "youtube" ? "YouTube" : null})
-          WHERE id = ${row.id} AND embed_url IS NULL AND thumb_url IS NULL`;
+          embed_provider = ${e.provider}, attribution = ${e.attribution}, origin_platform = coalesce(origin_platform, ${e.provider === "youtube" ? "YouTube" : e.provider === "tiktok" ? "TikTok" : e.provider === "instagram" ? "Instagram" : null})
+          WHERE id = ${row.id}`;
       }
     }
     const kinds = ["alias", "quote", "misspelling", "work", "character", "emotion", "situation", "keyword", "person"] as const;
