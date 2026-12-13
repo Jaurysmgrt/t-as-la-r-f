@@ -26,6 +26,8 @@ export interface SeedRef {
   keyword?: string[];
   person?: string[];
   sticker?: boolean;
+  /** Lien officiel ou canonique (YouTube, GIPHY, Tenor, Commons…) : lecteur, miniature et crédit, sans copie du média. */
+  link?: string;
 }
 
 export const CATEGORIES = [
@@ -127,6 +129,7 @@ export const REFS: SeedRef[] = [
     media_type: "video", language: "en", era: [1987, 2007], origin: "Clip de Rick Astley", status: "confirmed",
     categories: ["videos-virales", "internet-historique"], alias: ["Rick Astley", "Never gonna give you up", "rickrolled"],
     situation: ["piège", "faux lien", "blague"], keyword: ["danse"],
+    link: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
   },
   {
     slug: "trollface", title: "Trollface",
@@ -381,6 +384,7 @@ export const REFS: SeedRef[] = [
     media_type: "video", language: "multi", era: [2007], origin: "Vidéo YouTube", platform: "YouTube", status: "confirmed",
     categories: ["videos-virales", "animaux", "internet-historique"], alias: ["Dramatic Chipmunk", "Dramatic look", "écureuil dramatique", "marmotte dramatique"],
     emotion: ["choqué", "dramatique"], situation: ["regarde la caméra", "tourne la tête", "révélation"],
+    link: "https://www.youtube.com/watch?v=a1Y73sPHKxw",
   },
   {
     slug: "charlie-bit-my-finger", title: "Charlie bit my finger",

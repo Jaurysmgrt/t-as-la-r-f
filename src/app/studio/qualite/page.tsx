@@ -27,7 +27,17 @@ export default async function Quality({ searchParams }: { searchParams: Promise<
           <thead><tr><th>Référence</th><th>Point</th><th>Détail</th></tr></thead>
           <tbody>
             {list.slice(0, 300).map((i, n) => (
-              <tr key={n}><td><Link href={`/studio/catalogue/${i.ref_id}`}>{i.title}</Link></td><td>{QUALITY_LABELS[i.kind]}</td><td className="small faint">{i.detail}</td></tr>
+              <tr key={n}><td><Link href={`/studio/catalogue/${i.ref_id}`}>{i.title}</Link></td><td>{QUALITY_LABELS[i.kind]}</td><td className="small faint">
+                {i.kind === "no_media" ? (
+                  <span style={{ display: "inline-flex", gap: 10, flexWrap: "wrap" }}>
+                    Chercher le lien officiel :
+                    <a href={`https://www.youtube.com/results?search_query=${encodeURIComponent(i.title)}`} target="_blank" rel="noopener noreferrer">YouTube</a>
+                    <a href={`https://giphy.com/search/${encodeURIComponent(i.title)}`} target="_blank" rel="noopener noreferrer">GIPHY</a>
+                    <a href={`https://tenor.com/search/${encodeURIComponent(i.title)}-gifs`} target="_blank" rel="noopener noreferrer">Tenor</a>
+                    <a href={`https://commons.wikimedia.org/w/index.php?search=${encodeURIComponent(i.title)}`} target="_blank" rel="noopener noreferrer">Commons</a>
+                  </span>
+                ) : i.detail}
+              </td></tr>
             ))}
             {!list.length && <tr><td colSpan={3} className="muted">Rien à corriger ici.</td></tr>}
           </tbody>

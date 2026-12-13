@@ -1,4 +1,5 @@
 /* Catalogue de départ, sources, automatisations et réglages. Idempotent : peut être relancé. */
+import { resolveEmbed } from "./embeds";
 import { db } from "./db";
 import { reindexRef } from "./catalog/indexing";
 import { hashPassword } from "./password";
@@ -23,6 +24,15 @@ export async function runSeed(): Promise<{ refs: number; created: number }> {
       ON CONFLICT (slug) DO UPDATE SET title = EXCLUDED.title, description = EXCLUDED.description, context = EXCLUDED.context
       RETURNING id, (xmax = 0) AS inserted`;
     if (row.inserted) created++;
+    if (r.link) {
+      // Lecteur et miniature officiels ; ne remplace jamais un lien déjà choisi dans le studio
+      const e = await resolveEmbed(r.link);
+      if (e) {
+        await sql`UPDATE refs SET external_url = ${r.link}, embed_url = ${e.embedUrl}, thumb_url = ${e.thumbUrl}, preview_url = ${e.previewUrl},
+          embed_provider = ${e.provider}, attribution = ${e.attribution}, origin_platform = coalesce(origin_platform, ${e.provider === "youtube" ? "YouTube" : null})
+          WHERE id = ${row.id} AND external_url IS NULL`;
+      }
+    }
     const kinds = ["alias", "quote", "misspelling", "work", "character", "emotion", "situation", "keyword", "person"] as const;
     for (const k of kinds) {
       for (const term of (r as unknown as Record<string, string[] | undefined>)[k] ?? []) {

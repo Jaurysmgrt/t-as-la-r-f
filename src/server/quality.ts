@@ -44,7 +44,7 @@ export async function runQualityScan(opts: { checkLinks?: boolean } = {}) {
   push("no_category", await sql`SELECT r.id AS ref_id, r.slug, r.title FROM refs r WHERE r.moderation_status = 'published'
     AND NOT EXISTS (SELECT 1 FROM ref_categories c WHERE c.ref_id = r.id)`);
   push("unverified_origin", await sql`SELECT id AS ref_id, slug, title, origin_status AS detail FROM refs WHERE moderation_status = 'published' AND origin_status <> 'confirmed'`);
-  push("no_media", await sql`SELECT id AS ref_id, slug, title FROM refs WHERE moderation_status = 'published' AND primary_media_id IS NULL AND embed_url IS NULL AND media_type <> 'text'`);
+  push("no_media", await sql`SELECT id AS ref_id, slug, title FROM refs WHERE moderation_status = 'published' AND primary_media_id IS NULL AND embed_url IS NULL AND thumb_url IS NULL AND media_type <> 'text'`);
   push("inconsistent_title", await sql`SELECT id AS ref_id, slug, title, 'Titre très long ou en majuscules' AS detail FROM refs
     WHERE moderation_status = 'published' AND (length(title) > 90 OR (title = upper(title) AND length(title) > 6))`);
   push("possible_duplicate", await sql`
