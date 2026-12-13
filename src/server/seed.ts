@@ -4,6 +4,9 @@ import { db } from "./db";
 import { reindexRef } from "./catalog/indexing";
 import { hashPassword } from "./password";
 import { AUTOMATIONS, CATEGORIES, EDITORIAL_COLLECTIONS, REFS, RELATIONS, SOURCES } from "../../db/seed/catalog";
+import { MORE_REFS } from "../../db/seed/catalog-more";
+
+const ALL_REFS = [...REFS, ...MORE_REFS];
 
 export async function runSeed(): Promise<{ refs: number; created: number }> {
   const sql = db();
@@ -14,7 +17,7 @@ export async function runSeed(): Promise<{ refs: number; created: number }> {
   }
 
   let created = 0;
-  for (const r of REFS) {
+  for (const r of ALL_REFS) {
     const [row] = await sql<{ id: string; inserted: boolean }[]>`
       INSERT INTO refs (slug, title, description, context, media_type, language, origin_country, era_start, era_end,
         origin_label, origin_platform, origin_status, moderation_status, is_sticker, rights_status, published_at)
@@ -90,6 +93,6 @@ export async function runSeed(): Promise<{ refs: number; created: number }> {
   }
 
   }
-  return { refs: REFS.length, created };
+  return { refs: ALL_REFS.length, created };
 }
 

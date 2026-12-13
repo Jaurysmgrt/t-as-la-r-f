@@ -11,7 +11,7 @@ export async function POST(req: NextRequest) {
 
   const code = process.env.SITE_ACCESS_CODE;
   const secret = process.env.APP_SECRET;
-  if (!code || !secret) return NextResponse.redirect(new URL(suite, req.url), 303);
+  if (!code || code === "off" || !secret) return NextResponse.redirect(new URL(suite, req.url), 303);
   const who = visitorHash(req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null, req.headers.get("user-agent"));
   if (!(await rateLimit(`acces:${who}`, 8, 15 * 60))) return back("trop");
 

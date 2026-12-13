@@ -10,7 +10,7 @@ const OPEN = ["/acces", "/api/acces", "/api/health", "/api/cron/tick", "/manifes
 export async function proxy(req: NextRequest) {
   const code = process.env.SITE_ACCESS_CODE;
   const secret = process.env.APP_SECRET;
-  if (!code || !secret) return NextResponse.next();
+  if (!code || code === "off" || !secret) return NextResponse.next(); // "off" : site ouvert à tous
   const path = req.nextUrl.pathname;
   if (OPEN.some((p) => path === p || path.startsWith(p + "/"))) return NextResponse.next();
 
