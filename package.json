@@ -55,5 +55,12 @@
   },
   "engines": {
     "node": ">=22"
+  },
+  "allowScripts": {
+    "ffmpeg-static": true,
+    "onnxruntime-node": true,
+    "esbuild": true,
+    "protobufjs": true,
+    "tesseract.js": false
   }
 }
