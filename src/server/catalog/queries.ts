@@ -18,7 +18,7 @@ export const stickerRefs = (limit = 48, offset = 0) => cards("r.is_sticker", "r.
 export const randomRefs = (limit = 8) => cards("r.fun >= 2", "random()", [], limit);
 const HAS_MEDIA = "(r.embed_url IS NOT NULL OR r.thumb_url IS NOT NULL OR r.primary_media_id IS NOT NULL)";
 /** Les réfs les plus marrantes, renouvelées chaque jour, celles avec image ou vidéo d'abord. */
-export const funnyRefs = (limit = 12) => cards("r.fun >= 2", `r.fun DESC, ${HAS_MEDIA} DESC, md5(r.id::text || current_date::text)`, [], limit);
+export const funnyRefs = (limit = 12) => cards("r.fun >= 2", `${HAS_MEDIA} DESC, r.fun DESC, md5(r.id::text || current_date::text)`, [], limit);
 export const refsByCategory = (slug: string, limit = 48, offset = 0) =>
   cards(
     "EXISTS (SELECT 1 FROM ref_categories rc JOIN categories c ON c.id = rc.category_id WHERE rc.ref_id = r.id AND c.slug = $1)",
