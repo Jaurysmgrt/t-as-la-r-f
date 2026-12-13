@@ -29,13 +29,25 @@ const securityHeaders = [
 ];
 
 const AI_FILES = [
+  "./node_modules/onnxruntime-node/package.json",
+  "./node_modules/onnxruntime-node/dist/*.js",
+  "./node_modules/onnxruntime-common/package.json",
+  "./node_modules/onnxruntime-common/dist/cjs/**",
+  "./node_modules/onnxruntime-common/dist/esm/**",
   "./node_modules/onnxruntime-node/bin/napi-v6/linux/x64/onnxruntime_binding.node",
   "./node_modules/onnxruntime-node/bin/napi-v6/linux/x64/libonnxruntime.so.1",
 ];
 const MEDIA_FILES = [
   "./node_modules/tesseract.js-core/index.js",
   "./node_modules/tesseract.js-core/package.json",
-  "./node_modules/tesseract.js-core/*lstm.wasm.js",
+  "./node_modules/tesseract.js-core/*",
+  "./node_modules/tesseract.js/src/**/*.js",
+  "./node_modules/wasm-feature-detect/**",
+  "./node_modules/bmp-js/**",
+  "./node_modules/zlibjs/**",
+  "./node_modules/is-url/**",
+  "./node_modules/node-fetch/**",
+  "./node_modules/regenerator-runtime/**",
   "./node_modules/@tesseract.js-data/fra/4.0.0/*",
   "./node_modules/@tesseract.js-data/eng/4.0.0/*",
 ];
