@@ -1,3 +1,4 @@
+import "@/server/heavy/ai-runtime";
 import Link from "next/link";
 import { ActForm } from "../widgets";
 import { approveContribution, reviewContribution } from "../actions";

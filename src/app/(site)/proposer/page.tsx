@@ -1,3 +1,4 @@
+import "@/server/heavy/media-runtime";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContributeForm } from "@/components/forms/ContributeForm";

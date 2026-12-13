@@ -1,3 +1,4 @@
+import { heavy, HeavyUnavailable } from "../heavy/registry";
 import { db } from "../db";
 import { env } from "../env";
 import { sha256 } from "../security";
@@ -65,7 +66,8 @@ const g = globalThis as unknown as { __tlrExtractor?: Promise<Extractor> };
 async function localExtractor(): Promise<Extractor> {
   if (!g.__tlrExtractor) {
     g.__tlrExtractor = (async () => {
-      const { pipeline, env: hf } = await import("@huggingface/transformers");
+      if (!heavy.transformers) throw new HeavyUnavailable("L'IA locale");
+      const { pipeline, env: hf } = heavy.transformers;
       const { join } = await import("node:path");
       hf.localModelPath = process.env.LOCAL_MODEL_DIR ?? join(process.cwd(), ".models") + "/";
       hf.allowRemoteModels = process.env.ALLOW_MODEL_DOWNLOAD !== "false";

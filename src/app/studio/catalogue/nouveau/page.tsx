@@ -1,3 +1,4 @@
+import "@/server/heavy/ai-runtime";
 import Link from "next/link";
 import { db } from "@/server/db";
 import { requireStudio } from "@/server/studio";

@@ -1,3 +1,4 @@
+import "@/server/heavy/ai-runtime";
 import type { NextRequest } from "next/server";
 import { guardV1, json, preflight, publicCard } from "@/server/api-v1";
 import { logSearch, search } from "@/server/search/engine";

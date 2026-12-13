@@ -1,3 +1,4 @@
+import "@/server/heavy/ai-runtime";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SearchBox } from "@/components/client/SearchBox";

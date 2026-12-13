@@ -1,3 +1,4 @@
+import "../src/server/heavy/ai-runtime";
 /* Calcule les embeddings manquants de tout le catalogue (npm run ai:index). */
 import { embedPendingRefs } from "../src/server/ai/embeddings";
 import { db } from "../src/server/db";

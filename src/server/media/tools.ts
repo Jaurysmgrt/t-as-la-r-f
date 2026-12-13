@@ -1,10 +1,10 @@
 import { execFile } from "node:child_process";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import sharp from "sharp";
+import { heavy, HeavyUnavailable } from "../heavy/registry";
 
 /**
  * Outils médias portables : on privilégie les binaires du système quand ils existent,
@@ -12,7 +12,6 @@ import sharp from "sharp";
  * vidéos, OCR et transcription fonctionnent aussi sur un hébergement serverless.
  */
 const run = promisify(execFile);
-const req = createRequire(import.meta.url);
 
 async function hasBinary(name: string): Promise<boolean> {
   if (process.env.FORCE_BUNDLED_TOOLS === "1") return false; // pour tester le mode serverless
@@ -27,7 +26,14 @@ async function hasBinary(name: string): Promise<boolean> {
 let ffmpegPath: Promise<string> | null = null;
 
 export function ffmpeg(): Promise<string> {
-  ffmpegPath ??= hasBinary("ffmpeg").then((ok) => (ok ? "ffmpeg" : (req("ffmpeg-static") as string)));
+  ffmpegPath ??= hasBinary("ffmpeg").then((ok) => {
+    if (ok) return "ffmpeg";
+    if (!heavy.ffmpegPath) {
+      ffmpegPath = null; // réessayer si la route charge ffmpeg plus tard
+      throw new HeavyUnavailable("ffmpeg");
+    }
+    return heavy.ffmpegPath;
+  });
   return ffmpegPath;
 }
 
@@ -63,17 +69,14 @@ const g = globalThis as unknown as { __tlrTess?: Promise<TessWorker> };
 
 async function tesseractJs(): Promise<TessWorker> {
   g.__tlrTess ??= (async () => {
-    const { createWorker } = await import("tesseract.js");
+    if (!heavy.tesseract || !heavy.tessData) throw new HeavyUnavailable("L'OCR");
+    const { createWorker } = heavy.tesseract;
     const { copyFile, mkdir } = await import("node:fs/promises");
     // Les données de langue viennent des paquets npm ; on les réunit dans un même dossier
     const langDir = join(tmpdir(), "tlr-tessdata");
     await mkdir(langDir, { recursive: true });
-    const langs: [string, { langPath: string }][] = [
-      ["fra", req("@tesseract.js-data/fra") as { langPath: string }],
-      ["eng", req("@tesseract.js-data/eng") as { langPath: string }],
-    ];
-    for (const [code, pkg] of langs) {
-      await copyFile(join(pkg.langPath, `${code}.traineddata.gz`), join(langDir, `${code}.traineddata.gz`));
+    for (const code of ["fra", "eng"] as const) {
+      await copyFile(join(heavy.tessData[code], `${code}.traineddata.gz`), join(langDir, `${code}.traineddata.gz`));
     }
     const worker = await createWorker(["fra", "eng"], 1, {
       langPath: langDir,
@@ -121,7 +124,8 @@ const ga = globalThis as unknown as { __tlrAsr?: Promise<Asr> };
 
 async function asrPipeline(): Promise<Asr> {
   ga.__tlrAsr ??= (async () => {
-    const { pipeline, env: hf } = await import("@huggingface/transformers");
+    if (!heavy.transformers) throw new HeavyUnavailable("L'IA locale");
+    const { pipeline, env: hf } = heavy.transformers;
     hf.localModelPath = process.env.LOCAL_MODEL_DIR ?? join(process.cwd(), ".models") + "/";
     hf.allowRemoteModels = process.env.ALLOW_MODEL_DOWNLOAD !== "false";
     if (process.env.VERCEL) hf.cacheDir = "/tmp/hf-cache";

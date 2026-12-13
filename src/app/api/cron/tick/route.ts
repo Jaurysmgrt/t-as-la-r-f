@@ -1,3 +1,5 @@
+import "@/server/heavy/ai-runtime";
+import "@/server/heavy/media-runtime";
 import { NextResponse, type NextRequest } from "next/server";
 import { tick } from "@/server/jobs";
 import { safeEqual } from "@/server/security";

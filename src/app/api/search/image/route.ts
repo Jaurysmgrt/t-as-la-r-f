@@ -1,3 +1,4 @@
+import "@/server/heavy/media-runtime";
 import { NextResponse, type NextRequest } from "next/server";
 import { dhash, sniffMime } from "@/server/media/process";
 import { ocrImage } from "@/server/media/tools";

@@ -28,6 +28,15 @@ const securityHeaders = [
   ...(isDev ? [] : [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" }]),
 ];
 
+const AI_FILES = ["./node_modules/onnxruntime-node/bin/napi-v6/linux/x64/*"];
+const MEDIA_FILES = [
+  "./node_modules/tesseract.js-core/index.js",
+  "./node_modules/tesseract.js-core/package.json",
+  "./node_modules/tesseract.js-core/*lstm.wasm.js",
+  "./node_modules/@tesseract.js-data/fra/4.0.0/*",
+  "./node_modules/@tesseract.js-data/eng/4.0.0/*",
+];
+
 const nextConfig: NextConfig = {
   // Modèle de cache classique : pages dynamiques par défaut (données vivantes, sessions).
   cacheComponents: false,
@@ -35,8 +44,15 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ["sharp", "@node-rs/argon2", "postgres", "@huggingface/transformers", "onnxruntime-node", "tesseract.js", "ffmpeg-static", "@tesseract.js-data/fra", "@tesseract.js-data/eng"],
   // Taille des fonctions serverless : on ne garde que les binaires Linux x64 et les données OCR utiles
+  // Seules ces routes embarquent l'IA locale et/ou ffmpeg + OCR (voir src/server/heavy)
   outputFileTracingIncludes: {
-    "/**": ["./node_modules/onnxruntime-node/bin/napi-v6/linux/x64/*", "./node_modules/tesseract.js-core/index.js", "./node_modules/tesseract.js-core/package.json", "./node_modules/tesseract.js-core/*lstm.wasm.js", "./node_modules/@tesseract.js-data/fra/4.0.0/*", "./node_modules/@tesseract.js-data/eng/4.0.0/*"],
+    "/recherche": AI_FILES,
+    "/api/v1/search": AI_FILES,
+    "/studio/moderation": AI_FILES,
+    "/studio/catalogue/**": [...AI_FILES, ...MEDIA_FILES],
+    "/proposer": MEDIA_FILES,
+    "/api/search/image": MEDIA_FILES,
+    "/api/cron/tick": [...AI_FILES, ...MEDIA_FILES],
   },
   outputFileTracingExcludes: {
     "/**": [

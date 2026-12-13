@@ -1,3 +1,5 @@
+import "@/server/heavy/ai-runtime";
+import "@/server/heavy/media-runtime";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActButton, ActForm } from "../../widgets";

@@ -1,3 +1,5 @@
+import "../src/server/heavy/ai-runtime";
+import "../src/server/heavy/media-runtime";
 /* Worker : planifie les automatisations et exécute la file de tâches en continu. Ctrl+C pour arrêter. */
 import { tick } from "../src/server/jobs";
 import { db } from "../src/server/db";
