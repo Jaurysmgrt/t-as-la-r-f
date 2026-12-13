@@ -43,8 +43,13 @@ export interface Detail extends Card {
   related: (Card & { kind: string })[];
 }
 
+/** Code d'accès tant que le site est privé (extra.accessCode dans app.json). */
+const ACCESS_CODE: string | undefined = (Constants.expoConfig?.extra as { accessCode?: string } | undefined)?.accessCode;
+
 async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
-  const r = await fetch(`${API_URL}/api/v1/${path}`, { signal, headers: { Accept: "application/json" } });
+  const headers: Record<string, string> = { Accept: "application/json" };
+  if (ACCESS_CODE) headers["x-tlr-acces"] = ACCESS_CODE;
+  const r = await fetch(`${API_URL}/api/v1/${path}`, { signal, headers });
   const body = (await r.json().catch(() => null)) as (T & { error?: string }) | null;
   if (!r.ok || !body) throw new Error(body?.error ?? `Erreur ${r.status}`);
   return body;

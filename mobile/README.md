@@ -6,7 +6,7 @@ Recherche floue, fiche, copie de la réplique, partage. Toute l'intelligence (or
 
 1. Installe **Expo Go** (App Store / Play Store).
 2. `cd mobile && npm install && npx expo start`, puis scanne le QR code.
-3. Adresse du serveur : `extra.apiUrl` dans `app.json`. Tant que le site n'est pas en ligne, mets l'adresse de ton ordinateur sur le même Wi-Fi (ex. `http://192.168.1.20:3000`) avec `npm run dev` lancé à la racine.
+3. Adresse du serveur : `extra.apiUrl` dans `app.json`. Tant que le site est privé, ajoute le code dans `extra.accessCode` (ne le publie pas dans le dépôt). Tant que le site n'est pas en ligne, mets l'adresse de ton ordinateur sur le même Wi-Fi (ex. `http://192.168.1.20:3000`) avec `npm run dev` lancé à la racine.
 
 ## Publier (quand le site sera en ligne)
 
