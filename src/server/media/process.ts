@@ -184,6 +184,9 @@ export async function ingestMedia(
   } catch (e) {
     for (const k of [storageKey, thumbKey, posterKey]) if (k) await storage().remove(k);
     if (e instanceof MediaError) throw e;
+    if ((e as NodeJS.ErrnoException)?.code === "ENOENT" && kind === "video") {
+      throw new MediaError("Les vidéos ne peuvent pas être traitées sur cet hébergement (ffmpeg absent). Ajoute plutôt un lecteur intégré YouTube, ou une image.");
+    }
     console.error("[media] échec du traitement", e);
     throw new MediaError("Le fichier n'a pas pu être traité. Vérifie qu'il n'est pas corrompu.");
   }

@@ -1,28 +1,32 @@
 -- T'as la ref ? — schéma initial
--- Extensions (disponibles sur PostgreSQL 16 et Supabase)
-CREATE EXTENSION IF NOT EXISTS pg_trgm;
-CREATE EXTENSION IF NOT EXISTS unaccent;
-CREATE EXTENSION IF NOT EXISTS fuzzystrmatch;
-CREATE EXTENSION IF NOT EXISTS citext;
-CREATE EXTENSION IF NOT EXISTS vector;
+-- Extensions : dans le schéma « extensions » s'il existe (Supabase), sinon « public »
+DO $$
+DECLARE
+  sch text := CASE WHEN EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = 'extensions') THEN 'extensions' ELSE 'public' END;
+  ext text;
+BEGIN
+  FOREACH ext IN ARRAY ARRAY['pg_trgm', 'unaccent', 'fuzzystrmatch', 'citext', 'vector'] LOOP
+    EXECUTE format('CREATE EXTENSION IF NOT EXISTS %I SCHEMA %I', ext, sch);
+  END LOOP;
+END $$;
 
--- Configurations de recherche plein texte sans accents
-DO $$ BEGIN
-  CREATE TEXT SEARCH CONFIGURATION fr_unaccent (COPY = french);
-  ALTER TEXT SEARCH CONFIGURATION fr_unaccent
-    ALTER MAPPING FOR hword, hword_part, word WITH unaccent, french_stem;
-EXCEPTION WHEN unique_violation THEN NULL; END $$;
-
-DO $$ BEGIN
-  CREATE TEXT SEARCH CONFIGURATION simple_unaccent (COPY = simple);
-  ALTER TEXT SEARCH CONFIGURATION simple_unaccent
-    ALTER MAPPING FOR hword, hword_part, word WITH unaccent, simple;
-EXCEPTION WHEN unique_violation THEN NULL; END $$;
-
--- unaccent() n'est pas IMMUTABLE : enveloppe indexable
-CREATE OR REPLACE FUNCTION f_unaccent(text) RETURNS text
-  LANGUAGE sql IMMUTABLE PARALLEL SAFE STRICT
-  AS $$ SELECT public.unaccent('public.unaccent'::regdictionary, $1) $$;
+-- Configurations de recherche plein texte sans accents (dictionnaire unaccent là où l'extension est installée)
+DO $$
+DECLARE
+  sch text := (SELECT n.nspname FROM pg_extension e JOIN pg_namespace n ON n.oid = e.extnamespace WHERE e.extname = 'unaccent');
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_ts_config WHERE cfgname = 'fr_unaccent') THEN
+    CREATE TEXT SEARCH CONFIGURATION public.fr_unaccent (COPY = french);
+    EXECUTE format('ALTER TEXT SEARCH CONFIGURATION public.fr_unaccent ALTER MAPPING FOR hword, hword_part, word WITH %I.unaccent, french_stem', sch);
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_ts_config WHERE cfgname = 'simple_unaccent') THEN
+    CREATE TEXT SEARCH CONFIGURATION public.simple_unaccent (COPY = simple);
+    EXECUTE format('ALTER TEXT SEARCH CONFIGURATION public.simple_unaccent ALTER MAPPING FOR hword, hword_part, word WITH %I.unaccent, simple', sch);
+  END IF;
+  -- unaccent() n'est pas IMMUTABLE : enveloppe indexable
+  EXECUTE 'CREATE OR REPLACE FUNCTION public.f_unaccent(text) RETURNS text LANGUAGE sql IMMUTABLE PARALLEL SAFE STRICT AS '
+    || quote_literal(format('SELECT %I.unaccent(%L::regdictionary, $1)', sch, sch || '.unaccent'));
+END $$;
 
 -- ───────────── Utilisateurs & sessions ─────────────
 CREATE TABLE users (

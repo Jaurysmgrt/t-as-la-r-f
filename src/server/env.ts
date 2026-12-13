@@ -4,7 +4,7 @@ const schema = z.object({
   DATABASE_URL: z.string().min(1),
   APP_URL: z.string().url().default("http://localhost:3000"),
   APP_SECRET: z.string().min(16),
-  STORAGE_DRIVER: z.enum(["local", "s3"]).default("local"),
+  STORAGE_DRIVER: z.enum(["local", "s3", "vercel-blob"]).default("local"),
   STORAGE_DIR: z.string().default("./storage"),
   STUDIO_REQUIRE_2FA: z.enum(["true", "false"]).default("false"),
   MAIL_DRIVER: z.enum(["log", "resend"]).default("log"),

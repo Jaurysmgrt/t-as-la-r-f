@@ -1,6 +1,7 @@
 import { mkdir, readFile, unlink, writeFile, stat } from "node:fs/promises";
 import { dirname, join, resolve, sep } from "node:path";
 import { AwsClient } from "aws4fetch";
+import { del as blobDel, get as blobGet, put as blobPut } from "@vercel/blob";
 import { env } from "./env";
 
 /**
@@ -79,9 +80,30 @@ class S3Storage implements Storage {
   }
 }
 
+/** Vercel Blob en mode privé (offre gratuite Hobby) : jeton BLOB_READ_WRITE_TOKEN injecté par Vercel. */
+class VercelBlobStorage implements Storage {
+  async put(key: string, body: Buffer, contentType: string) {
+    assertSafeKey(key);
+    await blobPut(key, body, { access: "private", contentType, addRandomSuffix: false, allowOverwrite: true });
+  }
+  async get(key: string) {
+    assertSafeKey(key);
+    const r = await blobGet(key, { access: "private" });
+    if (!r || r.statusCode !== 200) return null;
+    return Buffer.from(await new Response(r.stream).arrayBuffer());
+  }
+  async remove(key: string) {
+    assertSafeKey(key);
+    await blobDel(key).catch(() => {});
+  }
+}
+
 let instance: Storage | null = null;
 export function storage(): Storage {
-  if (!instance) instance = env().STORAGE_DRIVER === "s3" ? new S3Storage() : new LocalStorage();
+  if (!instance) {
+    const d = env().STORAGE_DRIVER;
+    instance = d === "s3" ? new S3Storage() : d === "vercel-blob" ? new VercelBlobStorage() : new LocalStorage();
+  }
   return instance;
 }
 
