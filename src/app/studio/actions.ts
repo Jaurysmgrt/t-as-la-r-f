@@ -699,7 +699,7 @@ export async function addCampaign(form: FormData) {
       .object({
         advertiser_id: z.coerce.number().int(),
         name: z.string().trim().min(2).max(100),
-        placement: z.enum(["search_results", "explore_feed", "home_editorial"]),
+        placement: z.enum(["feed", "search_results", "ref_page", "explore_feed", "home_editorial"]),
         format: z.enum(["card", "banner"]),
         headline: z.string().trim().min(2).max(90),
         body: z.string().trim().max(200).optional(),

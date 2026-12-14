@@ -2,19 +2,26 @@ import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV !== "production";
 
+/** Régie Google AdSense : ses domaines ne sont autorisés que si elle est configurée. */
+const adsense = !!process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
+const AD_SCRIPT = adsense ? " https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.google.com https://*.gstatic.com https://*.doubleclick.net https://*.adtrafficquality.google" : "";
+const AD_FRAME = adsense ? " https://*.googlesyndication.com https://*.doubleclick.net https://www.google.com https://*.adtrafficquality.google" : "";
+const AD_CONNECT = adsense ? " https://*.googlesyndication.com https://*.google.com https://*.doubleclick.net https://*.adtrafficquality.google" : "";
+const AD_IMG = adsense ? " https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.gstatic.com" : "";
+
 /** En-têtes de sécurité appliqués à toutes les réponses. */
 const securityHeaders = [
   {
     key: "Content-Security-Policy",
     value: [
       "default-src 'self'",
-      `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+      `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}${AD_SCRIPT}`,
       "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: blob: https://media.giphy.com https://*.giphy.com https://media.tenor.com https://upload.wikimedia.org https://*.wikimedia.org https://i.ytimg.com https://*.tiktokcdn.com https://*.tiktokcdn-us.com https://*.cdninstagram.com https://*.fbcdn.net https://i.vimeocdn.com https://*.dmcdn.net https://c.tenor.com",
+      `img-src 'self' data: blob: https://media.giphy.com https://*.giphy.com https://media.tenor.com https://upload.wikimedia.org https://*.wikimedia.org https://i.ytimg.com https://*.tiktokcdn.com https://*.tiktokcdn-us.com https://*.cdninstagram.com https://*.fbcdn.net https://i.vimeocdn.com https://*.dmcdn.net https://c.tenor.com${AD_IMG}`,
       "media-src 'self' blob: https://*.giphy.com https://media.tenor.com",
       "font-src 'self' data:",
-      "connect-src 'self'",
-      "frame-src https://www.youtube-nocookie.com https://giphy.com https://tenor.com https://www.tiktok.com https://www.instagram.com https://player.vimeo.com https://geo.dailymotion.com",
+      `connect-src 'self'${AD_CONNECT}`,
+      `frame-src https://www.youtube-nocookie.com https://giphy.com https://tenor.com https://www.tiktok.com https://www.instagram.com https://player.vimeo.com https://geo.dailymotion.com${AD_FRAME}`,
       "frame-ancestors 'none'",
       "form-action 'self'",
       "base-uri 'self'",

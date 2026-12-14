@@ -23,6 +23,7 @@
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^5.3.1",
     "@fontsource-variable/unbounded": "^5.3.1",
+    "@fontsource/anton": "^5.3.1",
     "@huggingface/transformers": "^4.3.2",
     "@node-rs/argon2": "^2.2.2",
     "@tesseract.js-data/eng": "^1.0.0",

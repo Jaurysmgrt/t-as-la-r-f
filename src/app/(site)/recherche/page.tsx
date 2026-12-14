@@ -1,7 +1,7 @@
+import { Fragment } from "react";
 import "@/server/heavy/ai-runtime";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SearchBox } from "@/components/client/SearchBox";
 import { RefCard } from "@/components/RefCard";
 import { Sponsored } from "@/components/Sponsored";
 import { pickAd } from "@/server/ads";
@@ -67,16 +67,12 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
     await logSearch(result, visitor);
     if (user) await db()`INSERT INTO search_history (user_id, query) SELECT ${user.id}, ${q} FROM users WHERE id = ${user.id} AND coalesce(preferences->>'save_history', 'true') <> 'false'`;
   }
-  const ad = result && result.total > 6 ? await pickAd("search_results", { lang: filters.lang, category: filters.category, visitor }) : null;
+  const ad = result && result.total > 8 ? await pickAd("search_results", { lang: filters.lang, category: filters.category, visitor }) : null;
   const pages = result ? Math.ceil(result.total / result.pageSize) : 0;
   const hasFilters = !!(filters.type || filters.lang || filters.decade || filters.category);
 
   return (
     <div className="container">
-      <div style={{ marginTop: "var(--s-5)", maxWidth: 720 }}>
-        <SearchBox key={q} initial={q} autoFocus={!q} />
-      </div>
-
       <div className="results-layout">
         <details className="filters-panel" open={!!(filters.type || filters.lang || filters.decade || filters.category)}>
           <summary className="btn btn-sm" style={{ listStyle: "none", marginBottom: 12 }}>
@@ -133,10 +129,14 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
           {result && (
             <>
               <div className="results-head">
-                <h1 style={{ fontSize: "var(--t-xl)" }}>
-                  {result.total > 0
-                    ? `${result.total} référence${result.total > 1 ? "s" : ""} pour « ${q} »`
-                    : `Rien trouvé pour « ${q} »`}
+                <h1 className="results-title">
+                  {result.total > 0 ? (
+                    <>
+                      <b>{result.total}</b> réf{result.total > 1 ? "s" : ""} pour « {q} »
+                    </>
+                  ) : (
+                    `Rien trouvé pour « ${q} »`
+                  )}
                 </h1>
                 {result.total > 1 && (
                   <nav aria-label="Trier" className="chips" style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
@@ -179,10 +179,10 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
               ) : (
                 <div className="wall">
                   {result.hits.map((h, i) => (
-                    <div key={h.id}>
-                      {i === 8 && ad && <Sponsored ad={ad} />}
+                    <Fragment key={h.id}>
+                      {i === 7 && <Sponsored ad={ad} variant="tile" slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_FEED} />}
                       <RefCard r={h} why={h.why} priority={i < 4} />
-                    </div>
+                    </Fragment>
                   ))}
                 </div>
               )}

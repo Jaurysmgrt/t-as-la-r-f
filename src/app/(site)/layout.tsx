@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import Script from "next/script";
+import { HeaderSearch } from "@/components/client/HeaderSearch";
 import { SearchBox } from "@/components/client/SearchBox";
 import { Shortcuts } from "@/components/client/Shortcuts";
 import { NavLinks, TabBar } from "@/components/client/TabBar";
@@ -15,7 +18,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             T&apos;as la ref <b>?</b>
           </Link>
           <div className="header-search">
-            <SearchBox />
+            <Suspense fallback={<SearchBox />}>
+              <HeaderSearch />
+            </Suspense>
           </div>
           <nav className="nav" aria-label="Rubriques">
             <NavLinks
@@ -61,6 +66,14 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         </div>
       </footer>
       <TabBar />
+      {process.env.NEXT_PUBLIC_ADSENSE_CLIENT && (
+        <Script
+          async
+          strategy="lazyOnload"
+          crossOrigin="anonymous"
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${process.env.NEXT_PUBLIC_ADSENSE_CLIENT}`}
+        />
+      )}
       <Shortcuts />
     </>
   );

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { RefCard, RefWall } from "@/components/RefCard";
 import { Sponsored } from "@/components/Sponsored";
+import { Rayons } from "@/components/Rayons";
 import { pickAd } from "@/server/ads";
 import { categoriesWithCounts, classicRefs, popularRefs, randomRefs } from "@/server/catalog/queries";
 import { currentVisitor } from "@/server/visitor";
@@ -15,7 +16,7 @@ export default async function Explore() {
     popularRefs(8),
     classicRefs(8),
     randomRefs(8),
-    currentVisitor().then((v) => pickAd("explore_feed", { visitor: v })),
+    currentVisitor().then((v) => pickAd("feed", { visitor: v })),
   ]);
   return (
     <div className="container">
@@ -34,24 +35,14 @@ export default async function Explore() {
 
       <section className="section">
         <div className="section-head"><h2>Rayons</h2></div>
-        <div className="grid-cards">
-          {cats.map((c, i) => (
-            <Link key={c.slug} href={`/explorer/${c.slug}`} className="fiche" data-tone={(i % 6) + 1}>
-              <div className="fiche-quote" style={{ minHeight: 110 }}>{c.name}</div>
-              <div className="fiche-body">
-                <span className="fiche-desc">{c.description}</span>
-                <span className="fiche-meta">{c.count} référence{c.count > 1 ? "s" : ""}</span>
-              </div>
-            </Link>
-          ))}
-        </div>
+        <Rayons items={cats} />
       </section>
 
       <section className="section">
         <div className="section-head"><h2>Les plus vues</h2><Link href="/explorer/populaires">Tout voir</Link></div>
         <div className="rail">{popular.map((r) => <RefCard key={r.id} r={r} />)}</div>
       </section>
-      <Sponsored ad={ad} />
+      <Sponsored ad={ad} slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_BOX} />
       <section className="section">
         <div className="section-head"><h2>Les cultes</h2><p>Nées avant 2012 et toujours en circulation.</p></div>
         <div className="rail">{classics.map((r) => <RefCard key={r.id} r={r} />)}</div>

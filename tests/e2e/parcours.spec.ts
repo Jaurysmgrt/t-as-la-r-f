@@ -15,14 +15,16 @@ async function login(page: Page, email: string, password: string, next = "/moi")
 
 test("recherche approximative depuis l'accueil", async ({ page }) => {
   await page.goto("/");
-  await page.locator(".bigsearch-input").fill("kamelott");
-  await page.getByRole("button", { name: "Retrouver" }).click();
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("combobox").first().fill("kamelott");
+  await page.getByRole("combobox").first().press("Enter");
   await expect(page).toHaveURL(/recherche\?q=kamelott/);
   await expect(page.getByRole("link", { name: /C'est pas faux/ }).first()).toBeVisible();
 });
 
 test("suggestions instantanées et fiche", async ({ page }) => {
   await page.goto("/");
+  await page.waitForLoadState("networkidle");
   await page.getByRole("combobox").first().fill("pas faux");
   await expect(page.getByRole("option").first()).toBeVisible();
   await page.goto("/ref/c-est-pas-faux");
@@ -33,7 +35,7 @@ test("suggestions instantanées et fiche", async ({ page }) => {
 test("recherche par description et absence de résultat", async ({ page }) => {
   await page.goto("/recherche?q=" + encodeURIComponent("le gars qui fait une tête choquée"));
   await expect(page.getByRole("link", { name: /cligne des yeux/ }).first()).toBeVisible();
-  await page.goto("/recherche?q=zzqxwv%20inexistant");
+  await page.goto("/recherche?q=zzqxwv%20qqvbnk");
   await expect(page.getByRole("heading", { name: /Rien trouvé/ })).toBeVisible();
   await expect(page.getByRole("link", { name: "Proposer cette référence" })).toBeVisible();
 });

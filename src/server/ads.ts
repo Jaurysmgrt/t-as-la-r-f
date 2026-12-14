@@ -1,5 +1,8 @@
 import { db } from "./db";
 
+/** feed : vignette dans les murs (accueil, rayons) · search_results : vignette dans les résultats · ref_page : encart sur la fiche. */
+export type AdPlacement = "search_results" | "explore_feed" | "home_editorial" | "feed" | "ref_page";
+
 export interface AdCreative {
   campaignId: number;
   advertiser: string;
@@ -20,7 +23,7 @@ export async function getSetting<T>(key: string, fallback: T): Promise<T> {
  * est appliqué par visiteur anonyme et par jour.
  */
 export async function pickAd(
-  placement: "search_results" | "explore_feed" | "home_editorial",
+  placement: AdPlacement,
   ctx: { lang?: string; category?: string; visitor?: string | null },
 ): Promise<AdCreative | null> {
   if (!(await getSetting("ads_enabled", false))) return null;

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/unbounded/index.css";
 import "@fontsource-variable/instrument-sans/index.css";
+import "@fontsource/anton/400.css";
 import "./globals.css";
 import { Toaster } from "@/components/client/Toaster";
 

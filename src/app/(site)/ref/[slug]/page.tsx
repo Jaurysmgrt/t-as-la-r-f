@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { RefActions } from "@/components/client/RefActions";
-import { RefCard } from "@/components/RefCard";
+import { RefCard, RefWall } from "@/components/RefCard";
+import { Sponsored } from "@/components/Sponsored";
+import { pickAd } from "@/server/ads";
 import { MediaStage } from "@/components/client/MediaStage";
 import { currentUser } from "@/server/auth";
-import { eraLabel, getRefBySlug, LANG_LABELS, MEDIA_LABELS, RELATION_LABELS, eraTone } from "@/server/catalog/queries";
+import { eraLabel, getRefBySlug, MEDIA_LABELS, RELATION_LABELS, eraTone } from "@/server/catalog/queries";
 import { db } from "@/server/db";
 import { can } from "@/server/permissions";
 import { similarRefs } from "@/server/search/engine";
@@ -60,9 +62,10 @@ export default async function RefPage({ params }: { params: Params }) {
     await db()`UPDATE refs SET views = views + 1 WHERE id = ${ref.id}`;
   }
 
-  const [similar, favRow] = await Promise.all([
+  const [similar, favRow, refAd] = await Promise.all([
     similarRefs(ref.id, 12),
     user ? db()`SELECT 1 FROM favorites WHERE user_id = ${user.id} AND ref_id = ${ref.id}` : Promise.resolve([]),
+    pickAd("ref_page", { lang: ref.language, category: ref.categories[0]?.slug, visitor }),
   ]);
 
   const terms = (k: string) => ref.terms.filter((t) => t.kind === k).map((t) => t.term);
@@ -111,8 +114,8 @@ export default async function RefPage({ params }: { params: Params }) {
           ) : ref.embed_url || ref.thumb_url || ref.preview_url ? (
             <MediaStage title={ref.title} embedUrl={ref.embed_url} thumbUrl={ref.thumb_url} previewUrl={ref.preview_url} provider={ref.embed_provider} credit={ref.attribution} />
           ) : (
-            <div className={`fiche-quote`} style={{ background: `var(--tone-${eraTone(ref.era_start)})` }}>
-              {quotes[0] ? <q>{quotes[0]}</q> : <span>{ref.title}</span>}
+            <div className="fiche-meme stage-meme" data-tone={eraTone(ref.era_start)}>
+              <span className="meme-text">{quotes[0] ?? ref.title}</span>
             </div>
           )}
         </div>
@@ -126,18 +129,15 @@ export default async function RefPage({ params }: { params: Params }) {
 
         <div className="stack" style={{ display: "grid", gap: "var(--s-5)" }}>
           <header style={{ display: "grid", gap: "var(--s-3)" }}>
-            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-              <span className="tag">{MEDIA_LABELS[ref.media_type]}</span>
-              {era && <span className="tag">{era}</span>}
-              <span className="tag">{LANG_LABELS[ref.language] ?? ref.language}</span>
-              {ref.categories.map((c) => (
-                <Link key={c.slug} href={`/explorer/${c.slug}`} className="tag" style={{ textDecoration: "none" }}>
-                  {c.name}
-                </Link>
+            <p className="ref-meta">
+              <span>{MEDIA_LABELS[ref.media_type]}</span>
+              {era && <span>{era}</span>}
+              {ref.categories.slice(0, 2).map((c) => (
+                <Link key={c.slug} href={`/explorer/${c.slug}`}>{c.name}</Link>
               ))}
-            </div>
+            </p>
             <h1 className="ref-title">{ref.title}</h1>
-            <p style={{ fontSize: "var(--t-lg)" }}>{ref.description}</p>
+            <p className="ref-desc">{ref.description}</p>
           </header>
 
           <RefActions
@@ -192,6 +192,8 @@ export default async function RefPage({ params }: { params: Params }) {
             </dl>
             {ref.context && <p className="muted">{ref.context}</p>}
           </section>
+
+          <Sponsored ad={refAd} slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_BOX} />
 
           {(terms("alias").length > 0 || terms("work").length > 0 || terms("character").length > 0) && (
             <section className="stack">
@@ -279,11 +281,7 @@ export default async function RefPage({ params }: { params: Params }) {
           <div className="section-head">
             <h2>Dans le même esprit</h2>
           </div>
-          <div className="wall">
-            {[...related.map((r) => r.ref), ...similar.filter((s) => !related.some((r) => r.ref.id === s.id))].slice(0, 12).map((r) => (
-              <RefCard key={r.id} r={r} />
-            ))}
-          </div>
+          <RefWall items={[...related.map((r) => r.ref), ...similar.filter((s) => !related.some((r) => r.ref.id === s.id))].slice(0, 12)} />
         </section>
       )}
     </div>

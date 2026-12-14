@@ -6,7 +6,7 @@ import { requireStudio } from "@/server/studio";
 import { formatDate, formatNumber } from "@/lib/format";
 
 export const metadata = { title: "Publicités" };
-const PLACEMENTS: Record<string, string> = { search_results: "Résultats de recherche", explore_feed: "Fil Explorer", home_editorial: "Accueil, bloc éditorial" };
+const PLACEMENTS: Record<string, string> = { feed: "Vignette dans les murs (accueil, rayons)", search_results: "Vignette dans les résultats de recherche", ref_page: "Encart sur la fiche d'une réf", explore_feed: "Fil Explorer", home_editorial: "Accueil, bloc éditorial (ancien)" };
 const ST: Record<string, [string, string]> = { draft: ["Brouillon", "info"], active: ["Active", "ok"], paused: ["En pause", "warn"], ended: ["Terminée", ""] };
 
 export default async function Ads() {

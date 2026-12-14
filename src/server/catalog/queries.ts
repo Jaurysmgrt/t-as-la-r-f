@@ -43,11 +43,15 @@ export async function refOfTheDay(): Promise<CardRef | null> {
 }
 
 export async function categoriesWithCounts() {
-  return db()<{ slug: string; name: string; description: string | null; count: number }[]>`
-    SELECT c.slug, c.name, c.description, count(r.id)::int AS count
+  // Chaque rayon est illustré par sa réf la plus drôle qui a une image
+  return db()<{ slug: string; name: string; description: string | null; count: number; cover: string | null }[]>`
+    SELECT c.slug, c.name, c.description, count(r.id)::int AS count,
+      (SELECT r2.thumb_url FROM ref_categories rc2 JOIN refs r2 ON r2.id = rc2.ref_id
+        WHERE rc2.category_id = c.id AND r2.moderation_status = 'published' AND r2.thumb_url IS NOT NULL
+        ORDER BY r2.fun DESC, r2.views DESC, r2.published_at DESC LIMIT 1) AS cover
     FROM categories c
     LEFT JOIN ref_categories rc ON rc.category_id = c.id
-    LEFT JOIN refs r ON r.id = rc.ref_id AND r.moderation_status = 'published'
+    LEFT JOIN refs r ON r.id = rc.ref_id AND r.moderation_status = 'published' AND r.fun >= 1
     GROUP BY c.id ORDER BY c.position`;
 }
 

@@ -1,65 +1,82 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import type { CardRef } from "@/lib/types";
-import { eraLabel, eraTone, MEDIA_LABELS, mediaUrl } from "@/lib/format";
+import { eraTone, mediaUrl } from "@/lib/format";
+
+const VIDEO = new Set(["youtube", "vimeo", "dailymotion", "tiktok", "instagram"]);
 
 /**
- * Une fiche. Avec média : la miniature. Sans média (catalogue textuel) : la réplique
- * ou le titre composé en grand sur une teinte stable propre à la référence.
+ * Une vignette du mur. Avec média : l'image plein cadre, le titre posé dessus.
+ * Sans média : la réplique ou le titre composé comme une légende de mème, sur la couleur de son époque.
  */
 export function RefCard({ r, why, priority = false }: { r: CardRef; why?: string[]; priority?: boolean }) {
-  const era = eraLabel(r.era_start, r.era_end);
-  const hasMedia = !!r.primary_media_id && !!r.thumb_key;
-  const ratio = r.width && r.height ? `${r.width} / ${r.height}` : undefined;
-  const ext = !hasMedia && r.thumb_url ? r.thumb_url : null;
-  return (
-    <Link href={`/ref/${r.slug}`} className="fiche" data-tone={eraTone(r.era_start)} prefetch={false}>
-      {hasMedia ? (
-        <div className="fiche-media" style={{ aspectRatio: ratio, background: r.dominant_color ?? undefined }}>
+  const hosted = !!r.primary_media_id && !!r.thumb_key;
+  const ext = !hosted && r.thumb_url ? r.thumb_url : null;
+  const isVideo = (hosted && r.media_kind === "video") || (!!r.embed_provider && VIDEO.has(r.embed_provider));
+  const isGif = (hosted && r.media_kind === "gif") || r.media_type === "gif";
+  const alt = `${r.title}. ${r.description.slice(0, 120)}`;
+
+  if (hosted || ext) {
+    return (
+      <Link href={`/ref/${r.slug}`} className="fiche" data-kind="media" prefetch={false}>
+        <div className="fiche-media" style={{ background: r.dominant_color ?? undefined }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={mediaUrl(r.primary_media_id!, "thumb")}
-            alt={`${r.title} — ${r.description.slice(0, 120)}`}
+            src={hosted ? mediaUrl(r.primary_media_id!, "thumb") : ext!}
+            alt={alt}
             loading={priority ? "eager" : "lazy"}
             decoding="async"
-            width={r.width ?? undefined}
-            height={r.height ?? undefined}
+            referrerPolicy="no-referrer"
           />
-          {r.media_kind !== "image" && <span className="badge media-badge">{MEDIA_LABELS[r.media_kind ?? "image"]}</span>}
-        </div>
-      ) : ext ? (
-        <div className="fiche-media fiche-ext">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={ext} alt={`${r.title} — ${r.description.slice(0, 120)}`} loading={priority ? "eager" : "lazy"} decoding="async" referrerPolicy="no-referrer" />
-          {r.embed_provider && ["youtube", "vimeo", "dailymotion", "tiktok"].includes(r.embed_provider) && (
-            <span className="fiche-play" aria-label="Vidéo">
-              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
+          {isVideo ? (
+            <span className="fiche-kind" aria-label="Vidéo">
+              <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
             </span>
-          )}
+          ) : isGif ? (
+            <span className="fiche-kind" aria-label="GIF">GIF</span>
+          ) : null}
         </div>
-      ) : (
-        <div className="fiche-quote" aria-hidden="true">
-          {r.quote ? <q>{r.quote}</q> : <span>{r.title}</span>}
-        </div>
-      )}
-      <div className="fiche-body">
-        {hasMedia || ext || r.quote ? <span className="fiche-title">{r.title}</span> : <span className="fiche-desc">{r.description}</span>}
-        <span className="fiche-meta">
-          <span>{MEDIA_LABELS[r.media_type]}</span>
-          {era && <span>{era}</span>}
-          {r.origin_label && <span>{r.origin_label}</span>}
+        <span className="fiche-cap">
+          <span className="fiche-title">{r.title}</span>
+          {why && why.length > 0 && <span className="fiche-why">{why[0]}</span>}
         </span>
-        {why && why.length > 0 && <span className="fiche-why">{why.slice(0, 2).join(", ")}</span>}
-      </div>
+      </Link>
+    );
+  }
+
+  const caption = r.quote ?? r.title;
+  return (
+    <Link href={`/ref/${r.slug}`} className="fiche" data-kind="text" data-tone={eraTone(r.era_start)} prefetch={false}>
+      <span className="fiche-meme" aria-hidden="true">
+        <span className={caption.length > 42 ? "meme-text meme-long" : "meme-text"}>{caption}</span>
+      </span>
+      <span className="fiche-cap">
+        <span className={r.quote ? "fiche-title" : "fiche-title sr-only"}>{r.title}</span>
+        {why && why.length > 0 && <span className="fiche-why">{why[0]}</span>}
+      </span>
     </Link>
   );
 }
 
-export function RefWall({ items, whys }: { items: CardRef[]; whys?: Map<string, string[]> }) {
+/** Mur façon story : colonnes serrées, une pub étiquetée peut s'y glisser comme une vignette. */
+export function RefWall({ items, whys, ad, adEvery = 11 }: { items: CardRef[]; whys?: Map<string, string[]>; ad?: ReactNode; adEvery?: number }) {
   return (
     <div className="wall">
       {items.map((r, i) => (
-        <RefCard key={r.id} r={r} why={whys?.get(r.id)} priority={i < 4} />
+        <WallItem key={r.id} index={i} ad={ad} adEvery={adEvery}>
+          <RefCard r={r} why={whys?.get(r.id)} priority={i < 4} />
+        </WallItem>
       ))}
     </div>
+  );
+}
+
+function WallItem({ index, ad, adEvery, children }: { index: number; ad?: ReactNode; adEvery: number; children: ReactNode }) {
+  // Une seule pub par mur, après la 8e vignette (ou à la fin si le mur est court)
+  return (
+    <>
+      {ad && index === Math.min(7, adEvery) ? ad : null}
+      {children}
+    </>
   );
 }
