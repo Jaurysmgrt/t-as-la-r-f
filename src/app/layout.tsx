@@ -7,12 +7,12 @@ import { Toaster } from "@/components/client/Toaster";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.APP_URL ?? "http://localhost:3000"),
-  title: { default: "T'as la ref ? — retrouve n'importe quel meme", template: "%s · T'as la ref ?" },
+  title: { default: "Trouve ta ref — n'importe quel meme en quelques mots", template: "%s · Trouve ta ref" },
   description:
     "Le moteur de recherche des memes et des références d'Internet. Décris ce dont tu te souviens, même vaguement : une réplique, une scène, une tête.",
-  applicationName: "T'as la ref ?",
+  applicationName: "Trouve ta ref",
   manifest: "/manifest.webmanifest",
-  openGraph: { siteName: "T'as la ref ?", locale: "fr_FR", type: "website" },
+  openGraph: { siteName: "Trouve ta ref", locale: "fr_FR", type: "website" },
   formatDetection: { telephone: false },
 };
 

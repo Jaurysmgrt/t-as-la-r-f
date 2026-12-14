@@ -1,6 +1,6 @@
 import Constants from "expo-constants";
 
-/** Client de l'API publique v1 de T'as la ref ? (lecture seule, sans compte). */
+/** Client de l'API publique v1 de Trouve ta ref (lecture seule, sans compte). */
 export const API_URL: string =
   (Constants.expoConfig?.extra as { apiUrl?: string } | undefined)?.apiUrl ?? "https://tas-la-ref.vercel.app";
 

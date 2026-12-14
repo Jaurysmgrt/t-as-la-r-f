@@ -11,7 +11,7 @@ export default async function Acces({ searchParams }: { searchParams: Promise<{ 
     <main id="contenu" className="gate">
       <form method="post" action="/api/acces" className="gate-card">
         <p className="wordmark" aria-hidden="true">
-          T&apos;as la ref <b>?</b>
+          Trouve ta <b>ref</b>
         </p>
         <h1>Accès privé</h1>
         <p className="muted">Le site n&apos;est pas encore public. Entre le code pour y accéder : il sera retenu sur cet appareil.</p>

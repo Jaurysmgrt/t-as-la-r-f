@@ -140,7 +140,7 @@ export async function sendVerificationEmail(userId: string, email: string) {
   const token = await createEmailToken(userId, "verify");
   await sendMail(
     email,
-    "Confirme ton adresse — T'as la ref ?",
+    "Confirme ton adresse — Trouve ta ref",
     `Salut !\n\nConfirme ton adresse en ouvrant ce lien (valable 48 h) :\n${env().APP_URL}/compte/verifier?jeton=${token}\n\nSi tu n'as rien demandé, ignore ce message.`,
   );
 }
@@ -151,7 +151,7 @@ export async function sendResetEmail(email: string) {
   const token = await createEmailToken(rows[0].id, "reset");
   await sendMail(
     email,
-    "Nouveau mot de passe — T'as la ref ?",
+    "Nouveau mot de passe — Trouve ta ref",
     `Pour choisir un nouveau mot de passe, ouvre ce lien (valable 1 h) :\n${env().APP_URL}/mot-de-passe/nouveau?jeton=${token}\n\nSi tu n'as rien demandé, ignore ce message : ton mot de passe actuel reste valable.`,
   );
   await audit(rows[0].id, "auth.reset_requested");

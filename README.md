@@ -1,4 +1,4 @@
-# T'as la ref ?
+# Trouve ta ref
 
 Le moteur de recherche des memes et des références d'Internet. On décrit ce dont on se souvient, même vaguement (une réplique, une tête, une scène, une faute de frappe), et le moteur retrouve la référence. Un studio d'administration séparé pilote le catalogue, la modération, les sources, les tendances, l'éditorial et la publicité.
 

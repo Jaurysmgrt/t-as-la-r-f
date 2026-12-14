@@ -60,7 +60,7 @@ export function RefActions(p: Props) {
   }
 
   async function share() {
-    const data: ShareData = { title: p.title, text: `${p.title} — trouvé sur T'as la ref ?`, url };
+    const data: ShareData = { title: p.title, text: `${p.title} — trouvé sur Trouve ta ref`, url };
     try {
       if (p.mediaId && p.canDownload && navigator.canShare) {
         const res = await fetch(`/api/media/${p.mediaId}/${p.mediaKind === "video" ? "original" : p.mediaKind === "gif" ? "original" : "png"}`);

@@ -14,8 +14,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     <>
       <header className="site-header">
         <div className="container">
-          <Link href="/" className="wordmark" aria-label="T'as la ref ? — accueil">
-            T&apos;as la ref <b>?</b>
+          <Link href="/" className="wordmark" aria-label="Trouve ta ref — accueil">
+            Trouve ta <b>ref</b>
           </Link>
           <div className="header-search">
             <Suspense fallback={<SearchBox />}>
@@ -49,7 +49,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         <div className="container">
           <div className="stack">
             <span className="wordmark">
-              T&apos;as la ref <b>?</b>
+              Trouve ta <b>ref</b>
             </span>
             <p className="small" style={{ maxWidth: "40ch" }}>
               Le moteur de recherche des références d&apos;Internet. Les médias restent la propriété de leurs auteurs.

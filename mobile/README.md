@@ -1,4 +1,4 @@
-# T'as la ref ? — application mobile (Expo)
+# Trouve ta ref — application mobile (Expo)
 
 Recherche floue, fiche, copie de la réplique, partage. Toute l'intelligence (orthographe, phonétique, sens proche) est côté serveur, via l'API publique v1.
 

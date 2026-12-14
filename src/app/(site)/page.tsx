@@ -54,7 +54,7 @@ export default async function Home() {
 
   return (
     <div className="container home">
-      <h1 className="sr-only">T&apos;as la ref ? Le moteur de recherche des memes et des références d&apos;Internet</h1>
+      <h1 className="sr-only">Trouve ta ref Le moteur de recherche des memes et des références d&apos;Internet</h1>
       <Moods />
 
       {funny.length > 0 && (

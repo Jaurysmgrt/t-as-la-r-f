@@ -8,7 +8,7 @@ export default function Page() {
     <div className="container">
       <header className="page-head"><h1>À propos</h1><p>Retrouver une référence quand on ne se souvient que d&apos;un bout.</p></header>
       <div className="prose" style={{ marginTop: "var(--s-6)" }}>
-        <p>On se souvient rarement du nom d&apos;un meme. On se souvient d&apos;une tête, d&apos;un mot, d&apos;une situation. T&apos;as la ref ? part de là : décris ce que tu as en tête et le moteur cherche dans les titres, les répliques, les surnoms, les fautes courantes, les émotions et les situations associées à chaque référence.</p>
+        <p>On se souvient rarement du nom d&apos;un meme. On se souvient d&apos;une tête, d&apos;un mot, d&apos;une situation. Trouve ta ref part de là : décris ce que tu as en tête et le moteur cherche dans les titres, les répliques, les surnoms, les fautes courantes, les émotions et les situations associées à chaque référence.</p>
         <h2>Comment marche la recherche</h2>
         <ul>
           <li>Plein texte en français et en anglais, avec les accents et les fautes de frappe tolérés.</li>

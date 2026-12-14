@@ -10,7 +10,7 @@ import { RefCard } from "./src/RefCard";
 import { C, F } from "./src/theme";
 
 /**
- * T'as la ref ? — application mobile. On décrit un souvenir flou, l'appli retrouve la référence,
+ * Trouve ta ref — application mobile. On décrit un souvenir flou, l'appli retrouve la référence,
  * puis on copie la réplique ou on partage la fiche. Toute la recherche (y compris sémantique) est faite par le serveur.
  */
 export default function App() {
@@ -76,7 +76,7 @@ export default function App() {
           renderItem={({ item }) => <RefCard r={item} onPress={() => open(item.slug)} />}
           ListHeaderComponent={
             <View>
-              <Text style={s.brand}>T&apos;as la ref ?</Text>
+              <Text style={s.brand}>Trouve ta ref</Text>
               <Text style={s.lead}>Décris ce dont tu te souviens, même mal.</Text>
               <TextInput
                 value={q}

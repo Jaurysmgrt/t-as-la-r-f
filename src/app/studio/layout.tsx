@@ -47,7 +47,7 @@ export default async function StudioLayout({ children }: { children: React.React
     <div className="studio">
       <aside className="studio-side">
         <Link href="/studio" className="wordmark">
-          T&apos;as la ref <b>?</b>
+          Trouve ta <b>ref</b>
           <small>Studio · {ROLE_LABELS[u.role]}</small>
         </Link>
         <StudioNav groups={groups} />

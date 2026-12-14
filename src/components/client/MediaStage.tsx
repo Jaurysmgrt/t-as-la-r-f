@@ -4,7 +4,7 @@ import { useState } from "react";
 
 /**
  * Lecteur intégré à la fiche : on reste sur le site. La vidéo démarre ici même (pas d'onglet ouvert,
- * pas de lien sortant), avec une affiche aux couleurs de « T'as la ref ? » avant la lecture.
+ * pas de lien sortant), avec une affiche aux couleurs de « Trouve ta ref » avant la lecture.
  */
 export function MediaStage({
   title, embedUrl, thumbUrl, previewUrl, provider, credit,

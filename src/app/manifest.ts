@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "T'as la ref ?",
-    short_name: "T'as la ref",
+    name: "Trouve ta ref",
+    short_name: "Trouve ta ref",
     description: "Retrouve n'importe quel meme à partir d'un souvenir flou.",
     start_url: "/",
     display: "standalone",

@@ -737,7 +737,7 @@ export async function start2fa(): Promise<R<{ secret: string; qr: string }>> {
     const u = await assertUser();
     const secret = newTotpSecret();
     await db()`UPDATE users SET totp_secret = ${secret}, totp_enabled_at = NULL WHERE id = ${u.id}`;
-    const uri = `otpauth://totp/${encodeURIComponent(`T'as la ref ?:${u.email}`)}?secret=${secret}&issuer=${encodeURIComponent("T'as la ref ?")}`;
+    const uri = `otpauth://totp/${encodeURIComponent(`Trouve ta ref:${u.email}`)}?secret=${secret}&issuer=${encodeURIComponent("Trouve ta ref")}`;
     return { ok: true, data: { secret, qr: await QRCode.toDataURL(uri, { margin: 1, width: 220 }) } };
   } catch {
     return { ok: false, error: "Connecte-toi d'abord." };
