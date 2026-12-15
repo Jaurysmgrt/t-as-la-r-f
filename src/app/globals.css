@@ -838,3 +838,40 @@ table.data td.small { min-width: 170px; }
 .frise-rail { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(130px, 1fr); gap: var(--gap-wall); overflow-x: auto; scrollbar-width: none; }
 .frise-rail::-webkit-scrollbar { display: none; }
 @media (min-width: 900px) { .frise > li { grid-template-columns: minmax(220px, 300px) 1fr; align-items: start; } .frise-rail { grid-auto-flow: row; grid-template-columns: repeat(5, 1fr); } }
+
+/* ───────── Réactivité des appuis (déc. 2026) ───────── */
+a, button, summary, label, .btn, .chip, .mood, .fiche, .rayon, .tabbar a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+/* Retour immédiat au toucher : tout ce qui se touche s'enfonce un peu */
+.btn, .chip, .mood, .rayon, .trend, .stack-card, .nav a, .tabbar a, .suggest li > *, .site-footer a { transition: transform 90ms var(--ease-out), background-color 120ms, color 120ms, box-shadow 120ms, border-color 120ms; }
+.btn:active, .chip:active, .nav a:active, .trend:active, .rayon:active, .stack-card:active { transform: scale(0.96); }
+.fiche:active { transform: scale(0.97); transition-duration: 60ms; }
+.mood:active { transform: translate(2px, 2px) scale(0.98); box-shadow: 1px 1px 0 var(--cobalt); }
+.tabbar a:active { transform: scale(0.92); background: color-mix(in srgb, var(--cobalt) 35%, transparent); }
+.chip:active, .btn:not(.btn-primary):active { background: var(--paper-2); }
+.btn-primary:active { --btn-bg: #3341e0; }
+
+/* Sur écran tactile, pas d'état « survol » qui reste collé après un appui */
+@media (hover: none) {
+  .mood:hover { transform: none; box-shadow: 3px 3px 0 var(--cobalt); }
+  .mood[data-i="1"]:hover { box-shadow: 3px 3px 0 var(--tone-1); }
+  .mood[data-i="2"]:hover { box-shadow: 3px 3px 0 var(--tone-5); }
+  .mood[data-i="3"]:hover { box-shadow: 3px 3px 0 var(--tone-2); }
+  .fiche:hover .fiche-media img, .rayon:hover img { transform: none; filter: none; }
+  .stack-card:hover .pile > div:nth-child(1) { transform: rotate(-3deg) translate(-4px, 4px); }
+  .stack-card:hover .pile > div:nth-child(2) { transform: rotate(2.5deg) translate(4px, 1px); }
+  .btn:hover { border-color: var(--line); }
+}
+
+/* Barre de chargement entre deux pages */
+.navbar-progress { position: fixed; z-index: 100; top: 0; left: 0; height: 3px; width: 100%; pointer-events: none; transform-origin: 0 50%; transform: scaleX(0); opacity: 0; background: linear-gradient(90deg, var(--cobalt), var(--lemon)); }
+.navbar-progress.is-on { opacity: 1; animation: navprog 8s cubic-bezier(0.1, 0.7, 0.2, 1) forwards; }
+@keyframes navprog { 0% { transform: scaleX(0); } 10% { transform: scaleX(0.35); } 100% { transform: scaleX(0.92); } }
+@media (prefers-reduced-motion: reduce) { .navbar-progress.is-on { animation: none; transform: scaleX(0.6); } }
+
+/* Squelettes de chargement */
+.skel-tile { aspect-ratio: 3 / 4; border-radius: 12px; margin-bottom: var(--gap-wall); break-inside: avoid; }
+.skel-tile[data-i="1"] { aspect-ratio: 1 / 1; }
+.skel-tile[data-i="2"] { aspect-ratio: 4 / 5; }
+.skel-stage { aspect-ratio: 4 / 3; border-radius: var(--r-panel); }
+@media (max-width: 900px) { .skel-stage { margin-inline: -16px; border-radius: 0; } }

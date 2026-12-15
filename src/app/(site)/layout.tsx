@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import Script from "next/script";
 import { ConsentBanner, ConsentLink } from "@/components/client/ConsentBanner";
+import { NavProgress } from "@/components/client/NavProgress";
 import { HeaderSearch } from "@/components/client/HeaderSearch";
 import { SearchBox } from "@/components/client/SearchBox";
 import { Shortcuts } from "@/components/client/Shortcuts";
@@ -82,6 +83,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         />
       )}
       <Shortcuts />
+      <Suspense fallback={null}>
+        <NavProgress />
+      </Suspense>
     </>
   );
 }

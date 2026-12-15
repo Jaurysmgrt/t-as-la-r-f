@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -59,11 +60,14 @@ export default async function RefPage({ params }: { params: Params }) {
 
   // Une consultation comptée par visiteur et par jour (indicateur fiable, pas gonflé par les rechargements)
   const visitor = await currentVisitor();
-  const [seen] = await db()`SELECT 1 FROM events WHERE kind = 'view' AND ref_id = ${ref.id} AND visitor_hash = ${visitor} AND created_at > now() - interval '1 day' LIMIT 1`;
-  if (!seen) {
-    await db()`INSERT INTO events (kind, ref_id, user_id, visitor_hash) VALUES ('view', ${ref.id}, ${user?.id ?? null}, ${visitor})`;
-    await db()`UPDATE refs SET views = views + 1 WHERE id = ${ref.id}`;
-  }
+  // Compté après l'envoi de la page : la fiche s'affiche sans attendre ces écritures
+  after(async () => {
+    const [seen] = await db()`SELECT 1 FROM events WHERE kind = 'view' AND ref_id = ${ref.id} AND visitor_hash = ${visitor} AND created_at > now() - interval '1 day' LIMIT 1`;
+    if (!seen) {
+      await db()`INSERT INTO events (kind, ref_id, user_id, visitor_hash) VALUES ('view', ${ref.id}, ${user?.id ?? null}, ${visitor})`;
+      await db()`UPDATE refs SET views = views + 1 WHERE id = ${ref.id}`;
+    }
+  });
 
   const [similar, favRow, refAd] = await Promise.all([
     similarRefs(ref.id, 12),
