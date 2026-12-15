@@ -1,11 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
-/** Raccourcis clavier : « / » pour chercher, « h » pour une référence au hasard. */
+/** Raccourci clavier : « / » pour aller à la recherche (hors champs de saisie). */
 export function Shortcuts() {
-  const router = useRouter();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
@@ -17,12 +15,10 @@ export function Shortcuts() {
           input.focus();
           input.select();
         }
-      } else if (e.key === "h") {
-        router.push("/hasard");
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [router]);
+  }, []);
   return null;
 }

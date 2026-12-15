@@ -3,8 +3,8 @@ import { mediaUrl } from "@/lib/format";
 
 /**
  * Emplacement sponsorisé, toujours étiqueté. Le clic passe par /api/ads/click pour être compté.
- * - « tile » : une vignette du mur, même forme que les réfs (fils d'accueil, de recherche, de rayon).
- * - « box » : encart sur la fiche d'une référence.
+ * - « tile » : une vignette du mur, même forme que les réfs (fils d'accueil, de recherche, de rayon).
+ * - « box » : encart sur la fiche d'une référence.
  * Sans campagne vendue en direct, un bloc de régie (Google AdSense) peut prendre la place si
  * NEXT_PUBLIC_ADSENSE_CLIENT et l'identifiant de bloc correspondant sont configurés.
  */

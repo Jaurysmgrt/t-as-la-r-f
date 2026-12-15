@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import Script from "next/script";
+import { ConsentBanner, ConsentLink } from "@/components/client/ConsentBanner";
 import { HeaderSearch } from "@/components/client/HeaderSearch";
 import { SearchBox } from "@/components/client/SearchBox";
 import { Shortcuts } from "@/components/client/Shortcuts";
@@ -26,6 +27,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             <NavLinks
               links={[
                 { href: "/explorer", label: "Explorer", wide: true },
+                { href: "/epoques", label: "Époques", wide: true },
                 { href: "/tendances", label: "Tendances", wide: true },
                 { href: "/stickers", label: "Stickers", wide: true },
                 { href: "/proposer", label: "Proposer", wide: true },
@@ -37,7 +39,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
               </Link>
             )}
             {user ? (
-              <Link href="/moi">{user.displayName ?? user.username}</Link>
+              <Link href="/moi" aria-label={`Ma biblio (${user.displayName ?? user.username})`}>Ma biblio</Link>
             ) : (
               <Link href="/connexion">Connexion</Link>
             )}
@@ -60,12 +62,17 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             <Link href="/collections">Collections</Link>
             <Link href="/epoques">Époques</Link>
             <Link href="/droits">Droits d&apos;auteur et retrait</Link>
+            <Link href="/conditions">Conditions d&apos;utilisation</Link>
             <Link href="/confidentialite">Confidentialité</Link>
-            <Link href="/conditions">Conditions</Link>
+            <Link href="/cookies">Cookies</Link>
+            <Link href="/mentions-legales">Mentions légales</Link>
+            <Link href="/contact">Contact</Link>
+            <ConsentLink />
           </nav>
         </div>
       </footer>
       <TabBar />
+      <ConsentBanner />
       {process.env.NEXT_PUBLIC_ADSENSE_CLIENT && (
         <Script
           async

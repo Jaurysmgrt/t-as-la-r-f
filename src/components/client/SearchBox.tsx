@@ -10,6 +10,7 @@ interface Suggestion {
   label: string;
   slug: string;
   kind: string;
+  count?: number;
 }
 
 const KIND_LABEL: Record<string, string> = { titre: "Référence", alias: "Autre nom", quote: "Réplique", work: "Œuvre", character: "Personnage" };
@@ -110,7 +111,8 @@ export function SearchBox({
     } else if (e.key === "Enter" && active >= 0) {
       e.preventDefault();
       setOpen(false);
-      router.push(`/ref/${visible[active].slug}`);
+      const it = visible[active];
+      router.push(it.slug ? `/ref/${it.slug}` : `/recherche?q=${encodeURIComponent(it.label)}`);
     } else if (e.key === "Escape") {
       setOpen(false);
     }
@@ -221,15 +223,15 @@ export function SearchBox({
         <ul className="suggest" id={listId} role="listbox" aria-label="Suggestions">
           {visible.map((s, i) => (
             <li key={`${s.slug}-${i}`} id={`${listId}-${i}`} role="option" aria-selected={i === active}>
-              <Link href={`/ref/${s.slug}`} onMouseDown={(e) => e.preventDefault()} onClick={() => setOpen(false)}>
+              <Link href={s.slug ? `/ref/${s.slug}` : `/recherche?q=${encodeURIComponent(s.label)}`} onMouseDown={(e) => e.preventDefault()} onClick={() => setOpen(false)}>
                 <span>{s.label}</span>
-                <span className="kind">{KIND_LABEL[s.kind] ?? "Référence"}</span>
+                <span className="kind">{s.count ? `${s.count} réfs` : (KIND_LABEL[s.kind] ?? "Référence")}</span>
               </Link>
             </li>
           ))}
           <li role="option" aria-selected={false}>
             <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => go(value)}>
-              <Icon name="search" size={16} /> <span>Chercher « {value.trim()} » partout</span>
+              <Icon name="search" size={16} /> <span>Chercher « {value.trim()} » partout</span>
             </button>
           </li>
         </ul>

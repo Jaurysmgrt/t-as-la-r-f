@@ -29,6 +29,9 @@ export const refsByCategory = (slug: string, limit = 48, offset = 0) =>
   );
 export const refsByDecade = (decade: number, limit = 60) =>
   cards("r.era_start IS NOT NULL AND r.era_start <= $2 AND coalesce(r.era_end, r.era_start) >= $1", "r.era_start, r.title", [decade, decade + 9], limit);
+/** Quelques réfs illustrées d'une décennie, pour la frise. */
+export const decadeSamples = (decade: number, limit = 5) =>
+  cards("r.era_start IS NOT NULL AND r.era_start BETWEEN $1 AND $2 AND r.fun >= 1", `${HAS_MEDIA} DESC, r.fun DESC, r.views DESC`, [decade, decade + 9], limit);
 export const refsByIds = (ids: string[]) => (ids.length ? cards("r.id = ANY($1::uuid[])", "array_position($1::uuid[], r.id)", [ids], ids.length) : Promise.resolve([]));
 
 export async function randomSlug(): Promise<string | null> {

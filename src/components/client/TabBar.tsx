@@ -8,6 +8,7 @@ const TABS = [
   { href: "/", label: "Accueil", icon: "home" },
   { href: "/explorer", label: "Explorer", icon: "compass" },
   { href: "/tendances", label: "Tendances", icon: "trend" },
+  { href: "/proposer", label: "Proposer", icon: "plus" },
   { href: "/moi", label: "Ma biblio", icon: "bookmark" },
 ];
 

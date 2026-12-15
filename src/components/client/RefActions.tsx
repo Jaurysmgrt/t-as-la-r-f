@@ -55,7 +55,7 @@ export function RefActions(p: Props) {
       toast(p.mediaKind === "gif" ? "Image copiée (première image du GIF)" : "Image copiée");
       track("copy_image", p.refId);
     } catch {
-      toast("Ce navigateur ne permet pas de copier une image. Utilise « Télécharger ».");
+      toast("Ce navigateur ne permet pas de copier une image. Utilise « Télécharger ».");
     }
   }
 

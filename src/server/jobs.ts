@@ -122,6 +122,7 @@ const handlers: Record<string, Handler> = {
       audit_log: (await sql`DELETE FROM audit_log WHERE created_at < now() - make_interval(days => ${r.audit_log}) RETURNING 1`).length,
       rate_limits: (await sql`DELETE FROM rate_limits WHERE window_start < now() - interval '2 days' RETURNING 1`).length,
       jobs: (await sql`DELETE FROM jobs WHERE finished_at < now() - interval '30 days' RETURNING 1`).length,
+      contact_messages: (await sql`DELETE FROM contact_messages WHERE created_at < now() - interval '1 year' RETURNING 1`).length,
       embedding_cache: (await sql`DELETE FROM embedding_cache WHERE created_at < now() - interval '90 days' RETURNING 1`).length,
     };
     log(Object.entries(counts).map(([k, v]) => `${k}: ${v}`).join(", "));

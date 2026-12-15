@@ -78,7 +78,7 @@ export function ImageSearch() {
 
       {res && (
         <div style={{ marginTop: "var(--s-6)", display: "grid", gap: "var(--s-6)" }}>
-          {res.ocr && <p className="callout">Texte lu dans l&apos;image : « {res.ocr} »</p>}
+          {res.ocr && <p className="callout">Texte lu dans l&apos;image : « {res.ocr} »</p>}
           {res.visual.length > 0 && (
             <section>
               <div className="section-head"><h2>Visuellement proches</h2></div>

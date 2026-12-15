@@ -19,7 +19,7 @@ export default async function Stickers() {
       <header className="page-head">
         <h1>Stickers</h1>
         <p>
-          Des références au format carré, fond transparent quand c&apos;est possible. Sur chaque fiche, « Sticker » télécharge un PNG de 512 px,
+          Des références au format carré, fond transparent quand c&apos;est possible. Sur chaque fiche, « Sticker » télécharge un PNG de 512 px,
           accepté par la plupart des messageries. L&apos;insertion directe dépend de l&apos;application qui le reçoit.
         </p>
       </header>
@@ -29,7 +29,7 @@ export default async function Stickers() {
         </nav>
       )}
       <div className="section" style={{ marginTop: "var(--s-6)" }}>
-        {items.length ? <RefWall items={items} /> : <div className="empty"><h3>Aucun sticker pour l&apos;instant</h3><p>L&apos;équipe marque les références qui s&apos;y prêtent depuis le studio.</p></div>}
+        {items.length ? <div className="square-wall"><RefWall items={items} /></div> : <div className="empty"><h3>Aucun sticker pour l&apos;instant</h3><p>L&apos;équipe marque les références qui s&apos;y prêtent depuis le studio.</p></div>}
       </div>
     </div>
   );

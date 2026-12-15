@@ -48,7 +48,7 @@ export default async function CollectionPage({ params, searchParams }: { params:
         </div>
       </header>
       <div className="section" style={{ marginTop: "var(--s-6)" }}>
-        {items.length ? <RefWall items={items} /> : <div className="empty"><h3>Collection vide</h3><p>Ajoute des références depuis leur fiche avec le bouton « Collection ».</p></div>}
+        {items.length ? <RefWall items={items} /> : <div className="empty"><h3>Collection vide</h3><p>Ajoute des références depuis leur fiche avec le bouton « Collection ».</p></div>}
       </div>
     </div>
   );

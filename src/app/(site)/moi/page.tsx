@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CollectionCard } from "@/components/CollectionCard";
 import { ClearHistoryButton, NewCollectionForm, ResendVerification } from "@/components/client/MeWidgets";
 import { RefWall } from "@/components/RefCard";
 import { requireUser } from "@/server/auth";
@@ -46,7 +47,7 @@ async function Favorites({ userId }: { userId: string }) {
   ) : (
     <div className="empty">
       <h3>Aucun favori pour l&apos;instant</h3>
-      <p>Sur une fiche, le bouton « Favori » la garde ici pour la retrouver en un geste.</p>
+      <p>Sur une fiche, le bouton « Favori » la garde ici pour la retrouver en un geste.</p>
       <Link className="btn btn-primary" href="/explorer">Explorer le catalogue</Link>
     </div>
   );
@@ -63,21 +64,20 @@ async function Collections({ userId }: { userId: string }) {
     <div className="stack" style={{ display: "grid", gap: "var(--s-6)" }}>
       <NewCollectionForm />
       {rows.length ? (
-        <div className="grid-cards">
+        <div className="coll-grid">
           {rows.map((c) => (
-            <Link key={c.id} href={`/moi/collections/${c.id}`} className="stack-card">
-              <div className="pile" aria-hidden="true">
-                <div>{c.samples?.[2] ?? ""}</div>
-                <div>{c.samples?.[1] ?? ""}</div>
-                <div>{c.samples?.[0] ?? "Vide"}</div>
-              </div>
-              <h3>{c.title}</h3>
-              <span className="small muted">{VIS[c.visibility]} · {c.count} référence{c.count > 1 ? "s" : ""}</span>
-            </Link>
+            <CollectionCard
+              key={c.id}
+              id={c.id}
+              href={`/moi/collections/${c.id}`}
+              title={c.title}
+              samples={c.samples ?? []}
+              meta={`${VIS[c.visibility]}, ${c.count}\u00a0réf${c.count > 1 ? "s" : ""}`}
+            />
           ))}
         </div>
       ) : (
-        <div className="empty"><h3>Pas encore de collection</h3><p>Crée-en une ci-dessus, ou directement depuis une fiche avec « Collection ».</p></div>
+        <div className="empty"><h3>Pas encore de collection</h3><p>Crée-en une ci-dessus, ou directement depuis une fiche avec « Collection ».</p></div>
       )}
     </div>
   );

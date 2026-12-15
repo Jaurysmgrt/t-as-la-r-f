@@ -30,6 +30,7 @@ export default async function Explore() {
         <Link className="chip" href="/explorer/cultes">Cultes</Link>
         <Link className="chip" href="/epoques">Par époque</Link>
         <Link className="chip" href="/stickers">Stickers</Link>
+        <Link className="chip" href="/collections">Collections</Link>
         <Link className="chip" href="/hasard" prefetch={false}>Au hasard</Link>
       </nav>
 

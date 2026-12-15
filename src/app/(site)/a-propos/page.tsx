@@ -12,13 +12,13 @@ export default function Page() {
         <h2>Comment marche la recherche</h2>
         <ul>
           <li>Plein texte en français et en anglais, avec les accents et les fautes de frappe tolérés.</li>
-          <li>Rapprochement phonétique : « kamelott » retrouve « Kaamelott ».</li>
-          <li>Descriptions libres : « le mec qui fait une tête choquée » est rapproché des références marquées « choqué », « surpris », « incrédule ».</li>
+          <li>Rapprochement phonétique : « kamelott » retrouve « Kaamelott ».</li>
+          <li>Descriptions libres : « le mec qui fait une tête choquée » est rapproché des références marquées « choqué », « surpris », « incrédule ».</li>
           <li>Recherche par image : empreinte visuelle et lecture du texte incrusté.</li>
           <li>Recherche sémantique par vecteurs quand elle est activée, sans jamais remplacer les autres signaux.</li>
         </ul>
         <h2>Ce qu&apos;on promet, et ce qu&apos;on ne promet pas</h2>
-        <p>Le catalogue ne contient pas « tout Internet ». Il grandit chaque jour grâce à l&apos;équipe, aux sources autorisées et aux propositions de la communauté. Quand une origine n&apos;est pas documentée, la fiche le dit. Quand les données manquent pour parler de tendance, on n&apos;affiche pas de chiffre.</p>
+        <p>Le catalogue ne contient pas « tout Internet ». Il grandit chaque jour grâce à l&apos;équipe, aux sources autorisées et aux propositions de la communauté. Quand une origine n&apos;est pas documentée, la fiche le dit. Quand les données manquent pour parler de tendance, on n&apos;affiche pas de chiffre.</p>
         <p>Il manque quelque chose ? <Link href="/proposer">Propose une référence</Link>.</p>
       </div>
     </div>

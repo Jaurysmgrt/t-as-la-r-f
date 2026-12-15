@@ -44,3 +44,13 @@ export function formatDateTime(d: Date | string | null): string {
   if (!d) return "—";
   return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(d));
 }
+
+/** 1990 → « Années 90 », 2010 → « Années 2010 ». */
+export function decadeLabel(d: number): string {
+  return d >= 2000 ? `Années ${d}` : d >= 1900 ? `Années ${String(d).slice(2)}` : `${d}`;
+}
+
+/** Typographie française : espace insécable avant ? ! : ; et à l'intérieur des guillemets. */
+export function nbsp(t: string): string {
+  return t.replace(/ ([?!:;»])/g, " $1").replace(/« /g, "« ");
+}

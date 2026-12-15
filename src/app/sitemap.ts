@@ -11,6 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/explorer` },
     { url: `${base}/tendances` },
     { url: `${base}/epoques` },
+    ...["a-propos", "conditions", "confidentialite", "cookies", "mentions-legales", "contact", "droits"].map((p) => ({ url: `${base}/${p}`, changeFrequency: "yearly" as const, priority: 0.2 })),
     ...refs.map((r) => ({ url: `${base}/ref/${r.slug}`, lastModified: r.updated_at })),
   ];
 }

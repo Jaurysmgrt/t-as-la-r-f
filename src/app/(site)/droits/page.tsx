@@ -14,7 +14,7 @@ export default function Page() {
           <li>Pour le reste, la fiche renvoie vers la source d&apos;origine.</li>
         </ul>
         <h2>Demander un retrait</h2>
-        <p>Sur chaque fiche, le bouton « Signaler », motif « Je suis l&apos;ayant droit et demande le retrait », ouvre une demande. Indique ton adresse e-mail, l&apos;œuvre concernée et ta qualité d&apos;ayant droit. Le média est masqué dès la prise en charge, puis la demande est tranchée et journalisée. Nous répondons à l&apos;adresse fournie.</p>
+        <p>Sur chaque fiche, le bouton « Signaler », motif « Je suis l&apos;ayant droit et demande le retrait », ouvre une demande. Indique ton adresse e-mail, l&apos;œuvre concernée et ta qualité d&apos;ayant droit. Le média est masqué dès la prise en charge, puis la demande est tranchée et journalisée. Nous répondons à l&apos;adresse fournie.</p>
         <h2>Attribution</h2>
         <p>Chaque média hébergé affiche sa source, sa licence et l&apos;attribution demandée par l&apos;auteur. Si une attribution est incorrecte, signale-la de la même façon.</p>
       </div>

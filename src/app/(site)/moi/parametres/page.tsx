@@ -33,9 +33,11 @@ export default async function Settings() {
           <section className="stack">
             <h2 style={{ fontSize: "var(--t-xl)" }}>Mes données</h2>
             <p className="small muted">Télécharge tout ce que nous savons de ton compte, dans un fichier JSON lisible.</p>
-            <a className="btn" href="/api/me/export">Exporter mes données</a>
+            {/* Téléchargement d'un fichier : un vrai lien, pas une navigation client */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a className="btn" href="/api/me/export" download>Exporter mes données</a>
           </section>
-          <section className="stack">
+          <section className="stack" id="supprimer">
             <h2 style={{ fontSize: "var(--t-xl)" }}>Supprimer le compte</h2>
             <DeleteAccountForm />
           </section>

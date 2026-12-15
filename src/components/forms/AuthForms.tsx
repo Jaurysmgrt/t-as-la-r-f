@@ -30,7 +30,7 @@ export function LoginForm({ next }: { next: string }) {
       <Status state={state} />
       <button className="btn btn-primary" disabled={pending}>{pending ? "Connexion…" : "Se connecter"}</button>
       <p className="small muted">
-        <Link href="/mot-de-passe">Mot de passe oublié ?</Link> · Pas de compte ? <Link href={`/inscription?suite=${encodeURIComponent(next)}`}>Crée-le</Link>
+        <Link href="/mot-de-passe">Mot de passe oublié ?</Link> · Pas de compte ? <Link href={`/inscription?suite=${encodeURIComponent(next)}`} className="nowrap">Créer un compte</Link>
       </p>
     </form>
   );

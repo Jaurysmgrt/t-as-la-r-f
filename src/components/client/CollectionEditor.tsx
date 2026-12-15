@@ -86,7 +86,7 @@ export function CollectionEditor({ collection, items: initial }: Props) {
       <section className="stack">
         <h2 style={{ fontSize: "var(--t-xl)" }}>Contenu ({items.length})</h2>
         {items.length === 0 ? (
-          <p className="muted">Ajoute des références depuis leur fiche avec le bouton « Collection ».</p>
+          <p className="muted">Ajoute des références depuis leur fiche avec le bouton « Collection ».</p>
         ) : (
           <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 6 }}>
             {items.map((it, i) => (
@@ -139,7 +139,7 @@ export function CollectionEditor({ collection, items: initial }: Props) {
           className="btn btn-danger"
           disabled={pending}
           onClick={() => {
-            if (!window.confirm(`Supprimer « ${collection.title} » ?`)) return;
+            if (!window.confirm(`Supprimer « ${collection.title} » ?`)) return;
             start(async () => {
               const r = await deleteCollection(collection.id);
               toast(r.ok ? r.message! : r.error);

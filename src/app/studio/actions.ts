@@ -27,6 +27,7 @@ function drainQueueLater() {
 import { deleteMedia, ingestMedia, MediaError } from "@/server/media/process";
 import { ROLES, type Permission } from "@/server/permissions";
 import { newTotpSecret, verifyTotp } from "@/server/security";
+import { notifyDecision } from "@/server/notify";
 import { slugify } from "@/server/search/text";
 
 type R<T = unknown> = ActionResult<T>;
@@ -392,10 +393,11 @@ export async function approveContribution(id: string, form: FormData) {
 export async function reviewContribution(id: string, decision: "rejected" | "changes_requested", form: FormData) {
   return act("moderation.review", async (a) => {
     const note = z.string().trim().min(3, "Explique la décision en quelques mots : le contributeur la verra.").max(1000).parse(form.get("note"));
-    const [c] = await db()<{ media_id: string | null }[]>`
+    const [c] = await db()<{ media_id: string | null; user_id: string | null }[]>`
       UPDATE contributions SET status = ${decision}, reviewer_id = ${a.id}, reviewed_at = now(), review_note = ${note}
-      WHERE id = ${uuid.parse(id)} AND status IN ('pending','changes_requested') RETURNING media_id`;
+      WHERE id = ${uuid.parse(id)} AND status IN ('pending','changes_requested') RETURNING media_id, user_id`;
     if (!c) return { ok: false, error: "Proposition introuvable ou déjà traitée." };
+    if (decision === "rejected" && c.user_id) after(() => notifyDecision(c.user_id!, "ta proposition de référence a été refusée", note));
     if (decision === "rejected" && c.media_id) {
       const [used] = await db()`SELECT 1 FROM refs WHERE primary_media_id = ${c.media_id} UNION SELECT 1 FROM ref_media WHERE media_id = ${c.media_id}`;
       if (!used) await deleteMedia(c.media_id);
@@ -427,6 +429,7 @@ export async function resolveReport(id: string, form: FormData) {
         await assertPermission("users.suspend");
         await db()`UPDATE users SET status = 'suspended', suspended_reason = ${note || "Signalement"} WHERE id = ${userId} AND role <> 'admin'`;
         await db()`DELETE FROM sessions WHERE user_id = ${userId}`;
+        after(() => notifyDecision(userId, "ton compte a été suspendu", note));
       }
     }
     await db()`UPDATE reports SET status = ${actionKind === "none" ? "dismissed" : "resolved"}, resolution = ${`${actionKind}${note ? ` — ${note}` : ""}`},
@@ -445,7 +448,10 @@ export async function setUserStatus(userId: string, status: "active" | "suspende
     if (t.role === "admin") return { ok: false, error: "Un administrateur ne peut pas être suspendu depuis ici." };
     const reason = form ? String(form.get("reason") ?? "").slice(0, 500) : "";
     await db()`UPDATE users SET status = ${status}, suspended_reason = ${status === "suspended" ? reason || null : null}, updated_at = now() WHERE id = ${userId}`;
-    if (status === "suspended") await db()`DELETE FROM sessions WHERE user_id = ${userId}`;
+    if (status === "suspended") {
+      await db()`DELETE FROM sessions WHERE user_id = ${userId}`;
+      after(() => notifyDecision(userId, "ton compte a été suspendu", reason));
+    }
     await audit(a.id, status === "suspended" ? "user.suspend" : "user.reactivate", { type: "user", id: userId }, { reason }, a.ipHash);
     return { ok: true, message: status === "suspended" ? "Compte suspendu et déconnecté" : "Compte réactivé" };
   }, ["/studio/utilisateurs"]);
@@ -755,4 +761,12 @@ export async function confirm2fa(code: string): Promise<R> {
   await audit(u.id, row.totp_enabled_at ? "auth.2fa_verified" : "auth.2fa_enabled");
   revalidatePath("/studio");
   return { ok: true, message: row.totp_enabled_at ? "Session du studio validée pour 12 h" : "Double authentification activée" };
+}
+
+export async function closeContact(id: string) {
+  return act("reports.handle", async (a) => {
+    await db()`UPDATE contact_messages SET status = 'done', handled_at = now() WHERE id = ${uuid.parse(id)}`;
+    await audit(a.id, "contact.close", { type: "contact", id }, {}, a.ipHash);
+    return { ok: true as const, message: "Marqué comme traité." };
+  }, ["/studio/messages"]);
 }

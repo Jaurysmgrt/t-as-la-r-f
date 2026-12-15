@@ -14,9 +14,10 @@ export default async function StudioLayout({ children }: { children: React.React
     // Les pages appellent requireStudio() qui redirige ; ici on n'affiche rien de sensible.
     return <main id="contenu">{children}</main>;
   }
-  const [c] = await db()<{ contrib: number; reports: number; trends: number; alerts: number }[]>`
+  const [c] = await db()<{ contrib: number; reports: number; messages: number; trends: number; alerts: number }[]>`
     SELECT (SELECT count(*) FROM contributions WHERE status = 'pending')::int AS contrib,
       (SELECT count(*) FROM reports WHERE status = 'open')::int AS reports,
+      (SELECT count(*) FROM contact_messages WHERE status = 'open')::int AS messages,
       (SELECT count(*) FROM trends WHERE status = 'detected' AND confidence <> 'insufficient')::int AS trends,
       (SELECT count(*) FROM alerts WHERE acknowledged_at IS NULL)::int AS alerts`;
   const groups: NavGroup[] = [
@@ -27,6 +28,7 @@ export default async function StudioLayout({ children }: { children: React.React
         ...(can(u.role, "catalog.edit") ? [{ href: "/studio/catalogue", label: "Catalogue" }, { href: "/studio/qualite", label: "Qualité" }] : []),
         { href: "/studio/moderation", label: "Propositions", count: c.contrib },
         { href: "/studio/signalements", label: "Signalements", count: c.reports },
+        { href: "/studio/messages", label: "Messages", count: c.messages },
         ...(can(u.role, "trends.manage") ? [{ href: "/studio/tendances", label: "Tendances", count: c.trends }] : []),
         ...(can(u.role, "editorial.manage") ? [{ href: "/studio/editorial", label: "Éditorial" }] : []),
       ],

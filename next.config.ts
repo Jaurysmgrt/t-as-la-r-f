@@ -75,6 +75,7 @@ const nextConfig: NextConfig = {
     "/proposer": MEDIA_FILES,
     "/api/search/image": MEDIA_FILES,
     "/api/cron/tick": [...AI_FILES, ...MEDIA_FILES],
+    "/api/og/**": ["./assets/fonts/**"],
   },
   outputFileTracingExcludes: {
     "/**": [

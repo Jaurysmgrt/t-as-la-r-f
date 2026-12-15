@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { eraTone } from "@/lib/format";
+import { decadeLabel, eraTone } from "@/lib/format";
 import { RefCard, RefWall } from "@/components/RefCard";
 import { Sparkline } from "@/components/Sparkline";
 import { Sponsored } from "@/components/Sponsored";
 import { Moods, Rayons } from "@/components/Rayons";
+import { CollectionCard } from "@/components/CollectionCard";
 import { pickAd } from "@/server/ads";
 import { currentUser } from "@/server/auth";
 import {
@@ -27,7 +28,7 @@ export default async function Home() {
   const user = await currentUser();
   const visitor = await currentVisitor();
   const [latest, today, decades, collections, categories, trends, heroSlots, ad, funny] = await Promise.all([
-    latestRefs(18),
+    latestRefs(42),
     refOfTheDay(),
     decadesWithCounts(),
     editorialCollections(4),
@@ -37,6 +38,8 @@ export default async function Home() {
     pickAd("feed", { visitor }),
     funnyRefs(24),
   ]);
+  const seen = new Set(funny.map((r) => r.id));
+  const fresh = latest.filter((r) => !seen.has(r.id)).slice(0, 18);
   const picks = await refsByIds(heroSlots.map((s) => s.ref_id).filter((x): x is string => !!x));
 
   // Suggestions personnelles : références proches de celles que l'utilisateur a gardées.
@@ -54,7 +57,7 @@ export default async function Home() {
 
   return (
     <div className="container home">
-      <h1 className="sr-only">Trouve ta ref Le moteur de recherche des memes et des références d&apos;Internet</h1>
+      <h1 className="sr-only">Trouve ta ref, le moteur de recherche des memes et des références d&apos;Internet</h1>
       <Moods />
 
       {funny.length > 0 && (
@@ -126,7 +129,7 @@ export default async function Home() {
           <nav className="timeline" aria-label="Époques">
             {decades.map((d) => (
               <Link key={d.decade} href={`/epoques/${d.decade}`} data-tone={eraTone(d.decade)}>
-                <strong>{d.decade}s</strong>
+                <strong>{decadeLabel(d.decade)}</strong>
                 <span>{d.count} réf{d.count > 1 ? "s" : ""}</span>
               </Link>
             ))}
@@ -139,7 +142,7 @@ export default async function Home() {
           <h2 id="t-latest">Dernières arrivées</h2>
           <Link href="/explorer/nouveautes">Tout voir</Link>
         </div>
-        <RefWall items={latest} />
+        <RefWall items={fresh} />
       </section>
 
       {collections.length > 0 && (
@@ -148,17 +151,8 @@ export default async function Home() {
             <h2 id="t-coll">Collections</h2>
             <Link href="/collections">Toutes</Link>
           </div>
-          <div className="grid-cards">
-            {collections.map((c) => (
-              <Link key={c.id} href={`/collections/${c.id}`} className="stack-card">
-                <div className="pile" aria-hidden="true">
-                  <div>{c.samples[2] ?? ""}</div>
-                  <div>{c.samples[1] ?? ""}</div>
-                  <div>{c.samples[0]}</div>
-                </div>
-                <h3>{c.title}</h3>
-              </Link>
-            ))}
+          <div className="coll-grid">
+            {collections.map((c) => <CollectionCard key={c.id} id={c.id} title={c.title} samples={c.samples} />)}
           </div>
         </section>
       )}

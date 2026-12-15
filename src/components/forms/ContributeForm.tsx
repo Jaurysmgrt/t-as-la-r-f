@@ -10,7 +10,7 @@ export function ContributeForm({ initialTitle, targetRef }: { initialTitle: stri
   if (s?.ok) {
     return (
       <div className="empty" style={{ marginTop: "var(--s-6)" }}>
-        <h3>Merci !</h3>
+        <h3>Merci !</h3>
         <p>{s.message}</p>
         <div style={{ display: "flex", gap: 8 }}>
           <Link className="btn" href="/moi/contributions">Mes contributions</Link>
@@ -22,7 +22,7 @@ export function ContributeForm({ initialTitle, targetRef }: { initialTitle: stri
   return (
     <form action={action} className="stack" style={{ maxWidth: 680, marginTop: "var(--s-6)" }}>
       <input type="hidden" name="target_ref" value={targetRef} />
-      {targetRef && <p className="callout">Tu complètes la fiche existante « {targetRef} ».</p>}
+      {targetRef && <p className="callout">Tu complètes la fiche existante « {targetRef} ».</p>}
       <div className="field">
         <label htmlFor="title">Nom ou réplique la plus connue</label>
         <input id="title" name="title" className="input" defaultValue={initialTitle} required maxLength={120} aria-invalid={!!err("title")} />
@@ -78,7 +78,7 @@ export function ContributeForm({ initialTitle, targetRef }: { initialTitle: stri
         <span className="hint">15 Mo pour une image, 60 Mo pour une vidéo. Le fichier reste privé jusqu&apos;à validation.</span>
       </div>
       <fieldset className="field" style={{ border: 0, padding: 0, margin: 0 }}>
-        <legend className="label">D&apos;où vient le média ?</legend>
+        <legend className="label">D&apos;où vient le média ?</legend>
         <label className="check"><input type="radio" name="rights" value="link" defaultChecked /> Je ne fournis pas de fichier, seulement un lien vers la source</label>
         <label className="check"><input type="radio" name="rights" value="own" /> J&apos;en suis l&apos;auteur ou j&apos;ai l&apos;autorisation de l&apos;auteur</label>
         <label className="check"><input type="radio" name="rights" value="licensed" /> Il est sous licence libre (je l&apos;indique dans la source)</label>

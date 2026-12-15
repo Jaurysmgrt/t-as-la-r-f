@@ -202,12 +202,12 @@ export async function search(raw: string, filters: SearchFilters = {}, page = 1,
   const total = rows.length ? Number(rows[0].total) : 0;
   const hits: SearchHit[] = rows.map((r) => {
     const why: string[] = [];
-    if (r.exact) why.push("Nom ou réplique exacte");
-    else if (Number(r.trg) > 0.6) why.push("Nom très proche");
-    if (Number(r.phon) > 0.6 && !r.exact && Number(r.trg) < 0.6) why.push("Se prononce pareil");
-    if (Number(r.covered) > 0) why.push(`${r.covered} mot${Number(r.covered) > 1 ? "s" : ""} de ta recherche`);
-    if (Number(r.concepts_hit) > 0) why.push("Même situation ou émotion");
-    if (Number(r.vsim) > 0.45) why.push("Sens proche");
+    if (r.exact) why.push("C'est exactement ça");
+    else if (Number(r.trg) > 0.6) why.push("Presque le même nom");
+    if (Number(r.phon) > 0.6 && !r.exact && Number(r.trg) < 0.6) why.push("Ça se prononce pareil");
+    if (Number(r.covered) > 0) why.push(Number(r.covered) > 1 ? `Reprend ${r.covered} de tes mots` : "Reprend un de tes mots");
+    if (Number(r.concepts_hit) > 0) why.push("Même situation, même émotion");
+    if (Number(r.vsim) > 0.45) why.push("Ça parle de la même chose");
     return { ...(r as unknown as CardRef), score: Number(r.score), why };
   });
 
@@ -244,7 +244,7 @@ export async function logSearch(r: SearchResult, visitor: string | null, mode = 
 }
 
 /** Suggestions instantanées pendant la saisie (titres, alias, répliques ; les fautes connues renvoient au vrai titre). */
-export async function suggest(prefix: string, limit = 7): Promise<{ label: string; slug: string; kind: string }[]> {
+export async function suggest(prefix: string, limit = 7): Promise<{ label: string; slug: string; kind: string; count?: number }[]> {
   const n = normalize(prefix);
   if (n.length < 2) return [];
   const rows = await db()<{ label: string; slug: string; kind: string; s: number }[]>`
@@ -261,7 +261,22 @@ export async function suggest(prefix: string, limit = 7): Promise<{ label: strin
       WHERE t.kind IN ('alias','quote','work','character','misspelling')
         AND (f_unaccent(lower(t.term)) LIKE ${"%" + n + "%"} OR f_unaccent(lower(t.term)) % ${n})
     ) x ORDER BY slug, s DESC`;
-  return rows.sort((a, b) => b.s - a.s).slice(0, limit).map(({ label, slug, kind }) => ({ label, slug, kind }));
+  // Une œuvre ou un personnage partagé par plusieurs réfs (« Kaamelott ») devient une seule entrée qui lance la recherche
+  const out: { label: string; slug: string; kind: string; count?: number }[] = [];
+  const byKey = new Map<string, (typeof out)[number]>();
+  for (const r of rows.sort((a, b) => b.s - a.s)) {
+    const key = `${normalize(r.label)}`;
+    const prev = byKey.get(key);
+    if (prev) {
+      prev.slug = "";
+      prev.count = (prev.count ?? 1) + 1;
+      continue;
+    }
+    const item = { label: r.label, slug: r.slug, kind: r.kind };
+    byKey.set(key, item);
+    out.push(item);
+  }
+  return out.slice(0, limit);
 }
 
 /** Références similaires : relations explicites, termes et catégories partagés, texte proche, vecteurs. */

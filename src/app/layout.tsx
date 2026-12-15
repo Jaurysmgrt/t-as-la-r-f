@@ -12,7 +12,8 @@ export const metadata: Metadata = {
     "Le moteur de recherche des memes et des références d'Internet. Décris ce dont tu te souviens, même vaguement : une réplique, une scène, une tête.",
   applicationName: "Trouve ta ref",
   manifest: "/manifest.webmanifest",
-  openGraph: { siteName: "Trouve ta ref", locale: "fr_FR", type: "website" },
+  openGraph: { siteName: "Trouve ta ref", locale: "fr_FR", type: "website", images: [{ url: "/api/og/site", width: 1200, height: 630 }] },
+  twitter: { card: "summary_large_image" },
   formatDetection: { telephone: false },
 };
 

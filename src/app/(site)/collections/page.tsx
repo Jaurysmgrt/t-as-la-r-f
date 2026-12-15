@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { CollectionCard } from "@/components/CollectionCard";
 import { db } from "@/server/db";
 
 export const dynamic = "force-dynamic";
@@ -19,19 +19,15 @@ export default async function Collections() {
         <h1>Collections</h1>
         <p>Des sélections de l&apos;équipe et de la communauté. Crée les tiennes depuis n&apos;importe quelle fiche.</p>
       </header>
-      <div className="grid-cards section" style={{ marginTop: "var(--s-6)" }}>
+      <div className="coll-grid" style={{ marginTop: "var(--s-6)" }}>
         {rows.map((c) => (
-          <Link key={c.id} href={`/collections/${c.id}`} className="stack-card">
-            <div className="pile" aria-hidden="true">
-              <div>{c.samples[2] ?? ""}</div>
-              <div>{c.samples[1] ?? ""}</div>
-              <div>{c.samples[0]}</div>
-            </div>
-            <h3>{c.title}</h3>
-            <span className="small muted">
-              {c.editorial ? "Sélection de l'équipe" : `Par @${c.owner}`} · {c.count} référence{c.count > 1 ? "s" : ""}
-            </span>
-          </Link>
+          <CollectionCard
+            key={c.id}
+            id={c.id}
+            title={c.title}
+            samples={c.samples}
+            meta={`${c.editorial ? "Sélection de l'équipe" : `Par @${c.owner}`}, ${c.count}\u00a0réf${c.count > 1 ? "s" : ""}`}
+          />
         ))}
       </div>
     </div>

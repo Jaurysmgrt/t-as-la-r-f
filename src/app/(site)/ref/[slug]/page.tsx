@@ -11,7 +11,7 @@ import { eraLabel, getRefBySlug, MEDIA_LABELS, RELATION_LABELS, eraTone } from "
 import { db } from "@/server/db";
 import { can } from "@/server/permissions";
 import { similarRefs } from "@/server/search/engine";
-import { mediaUrl } from "@/lib/format";
+import { mediaUrl, nbsp } from "@/lib/format";
 import { currentVisitor } from "@/server/visitor";
 
 export const dynamic = "force-dynamic";
@@ -25,9 +25,12 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     title: ref.title,
     description: ref.description.slice(0, 160),
     openGraph: {
+      siteName: "Trouve ta ref",
+      locale: "fr_FR",
+      type: "article",
       title: ref.title,
       description: ref.description.slice(0, 160),
-      images: ref.primary_media_id ? [{ url: mediaUrl(ref.primary_media_id, "thumb") }] : undefined,
+      images: [{ url: ref.primary_media_id ? mediaUrl(ref.primary_media_id, "thumb") : ref.thumb_url ?? `/api/og/${ref.slug}` }],
     },
     alternates: { canonical: `/ref/${ref.slug}` },
   };
@@ -40,7 +43,7 @@ const ORIGIN_LABEL = {
 } as const;
 
 const RIGHTS_LABEL: Record<string, string> = {
-  link_only: "Média non hébergé ici : la fiche renvoie vers les sources.",
+  link_only: "La vidéo ou l'image vient de sa plateforme d'origine, on ne la stocke pas.",
   licensed: "Média hébergé sous licence.",
   user_owned: "Média fourni par son auteur.",
   fair_use_review: "Média en cours de vérification des droits.",
@@ -73,10 +76,14 @@ export default async function RefPage({ params }: { params: Params }) {
   const era = eraLabel(ref.era_start, ref.era_end);
   const canDownload = ["licensed", "user_owned"].includes(ref.rights_status);
   const hasMedia = !!ref.primary_media_id && ref.rights_status !== "takedown";
+  const anyMedia = hasMedia || !!ref.embed_url || !!ref.thumb_url || !!ref.preview_url;
+  const same = (a: string, b: string) => a.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "") === b.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "");
+  // Pas trois fois la même phrase : on ne liste que les répliques qui ne sont ni le titre ni la légende de la scène
+  const extraQuotes = quotes.filter((q, i) => !same(q, ref.title) && !(i === 0 && !anyMedia));
   const infoText = [
     ref.title,
     ref.description,
-    quotes.length ? `Réplique : « ${quotes[0]} »` : null,
+    quotes.length ? `Réplique : « ${quotes[0]} »` : null,
     ref.origin_label ? `Origine : ${ref.origin_label}${era ? ` (${era})` : ""}${ref.origin_status !== "confirmed" ? " — à vérifier" : ""}` : null,
     `${process.env.APP_URL ?? ""}/ref/${ref.slug}`,
   ]
@@ -88,7 +95,8 @@ export default async function RefPage({ params }: { params: Params }) {
 
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": ref.media_type === "video" ? "VideoObject" : ref.media_type === "text" ? "Quotation" : "ImageObject",
+    "@type": !anyMedia ? (ref.media_type === "text" ? "Quotation" : "CreativeWork") : ref.media_type === "video" ? "VideoObject" : "ImageObject",
+    ...(hasMedia || ref.thumb_url ? { thumbnailUrl: hasMedia ? `${process.env.APP_URL ?? ""}${mediaUrl(ref.primary_media_id!, "thumb")}` : ref.thumb_url } : {}),
     name: ref.title,
     description: ref.description,
     inLanguage: ref.language,
@@ -115,29 +123,23 @@ export default async function RefPage({ params }: { params: Params }) {
             <MediaStage title={ref.title} embedUrl={ref.embed_url} thumbUrl={ref.thumb_url} previewUrl={ref.preview_url} provider={ref.embed_provider} credit={ref.attribution} />
           ) : (
             <div className="fiche-meme stage-meme" data-tone={eraTone(ref.era_start)}>
-              <span className="meme-text">{quotes[0] ?? ref.title}</span>
+              <span className="meme-text">{nbsp(quotes[0] ?? ref.title)}</span>
             </div>
           )}
         </div>
-          {!hasMedia && !ref.embed_url && !ref.thumb_url && (
-            <p className="small faint" style={{ marginTop: 10 }}>
-              Pas encore de média hébergé pour cette référence. Tu as une image ou un extrait dont tu détiens les droits ?{" "}
-              <Link href={`/proposer?ref=${ref.slug}`}>Propose-le</Link>.
-            </p>
-          )}
         </div>
 
         <div className="stack" style={{ display: "grid", gap: "var(--s-5)" }}>
           <header style={{ display: "grid", gap: "var(--s-3)" }}>
             <p className="ref-meta">
-              <span>{MEDIA_LABELS[ref.media_type]}</span>
+              {anyMedia && <span>{MEDIA_LABELS[ref.media_type]}</span>}
               {era && <span>{era}</span>}
               {ref.categories.slice(0, 2).map((c) => (
                 <Link key={c.slug} href={`/explorer/${c.slug}`}>{c.name}</Link>
               ))}
             </p>
-            <h1 className="ref-title">{ref.title}</h1>
-            <p className="ref-desc">{ref.description}</p>
+            <h1 className="ref-title">{nbsp(ref.title)}</h1>
+            <p className="ref-desc">{nbsp(ref.description)}</p>
           </header>
 
           <RefActions
@@ -158,17 +160,17 @@ export default async function RefPage({ params }: { params: Params }) {
             </Link>
           )}
 
-          {quotes.length > 0 && (
+          {extraQuotes.length > 0 && (
             <section className="stack">
-              <h2 style={{ fontSize: "var(--t-lg)" }}>Ce qu&apos;on y entend</h2>
-              {quotes.map((q) => (
-                <p key={q} className="quote-block">« {q} »</p>
+              <h2 className="ref-h">Ce qu&apos;on y entend</h2>
+              {extraQuotes.map((q) => (
+                <p key={q} className="quote-block">« {q} »</p>
               ))}
             </section>
           )}
 
           <section className="stack">
-            <h2 style={{ fontSize: "var(--t-lg)" }}>Origine</h2>
+            <h2 className="ref-h">Origine</h2>
             <dl className="facts">
               <dt>Source</dt>
               <dd>{ref.origin_label ?? "Non renseignée"}</dd>
@@ -197,7 +199,7 @@ export default async function RefPage({ params }: { params: Params }) {
 
           {(terms("alias").length > 0 || terms("work").length > 0 || terms("character").length > 0) && (
             <section className="stack">
-              <h2 style={{ fontSize: "var(--t-lg)" }}>Aussi connue comme</h2>
+              <h2 className="ref-h">Aussi connue comme</h2>
               <div className="termlist">
                 {[...terms("alias"), ...terms("work"), ...terms("character"), ...terms("person")].map((t) => (
                   <Link key={t} className="chip" href={`/recherche?q=${encodeURIComponent(t)}`}>
@@ -210,7 +212,7 @@ export default async function RefPage({ params }: { params: Params }) {
 
           {(terms("emotion").length > 0 || terms("situation").length > 0) && (
             <section className="stack">
-              <h2 style={{ fontSize: "var(--t-lg)" }}>Quand l&apos;utiliser</h2>
+              <h2 className="ref-h">Quand l&apos;utiliser</h2>
               <div className="termlist">
                 {[...terms("emotion"), ...terms("situation")].map((t) => (
                   <Link key={t} className="chip" href={`/recherche?q=${encodeURIComponent(t)}`}>
@@ -223,7 +225,7 @@ export default async function RefPage({ params }: { params: Params }) {
 
           {ref.transcripts.length > 0 && (
             <section className="stack">
-              <h2 style={{ fontSize: "var(--t-lg)" }}>Transcription</h2>
+              <h2 className="ref-h">Transcription</h2>
               <ol className="small" style={{ paddingLeft: 18 }}>
                 {ref.transcripts.map((t, i) => (
                   <li key={i}>
@@ -236,8 +238,13 @@ export default async function RefPage({ params }: { params: Params }) {
           )}
 
           <section className="stack">
-            <h2 style={{ fontSize: "var(--t-lg)" }}>Sources et droits</h2>
-            {ref.sources.length > 0 ? (
+            <h2 className="ref-h">Sources et droits</h2>
+            {!anyMedia && ref.sources.length === 0 ? (
+              <p className="small muted">
+                Pas encore d&apos;image, d&apos;extrait ni de source pour cette réf. Tu en as une ?{" "}
+                <Link href={`/proposer?ref=${ref.slug}`}>Propose-la</Link>.
+              </p>
+            ) : ref.sources.length > 0 ? (
               <ul className="small" style={{ paddingLeft: 18 }}>
                 {ref.sources.map((s) => (
                   <li key={s.url}>
@@ -251,10 +258,10 @@ export default async function RefPage({ params }: { params: Params }) {
                 ))}
               </ul>
             ) : (
-              <p className="small muted">Aucune source liée pour l&apos;instant.</p>
+              <p className="small muted">Pas encore de source pour cette réf.</p>
             )}
             <p className="small muted">
-              {RIGHTS_LABEL[ref.rights_status] ?? ""} Tu es l&apos;ayant droit ? <Link href="/droits">Demande de retrait</Link>.
+              {anyMedia && RIGHTS_LABEL[ref.rights_status] ? `${RIGHTS_LABEL[ref.rights_status]} ` : ""}Tu es l&apos;ayant droit ? <Link href="/droits">Demander un retrait</Link>.
             </p>
           </section>
         </div>
